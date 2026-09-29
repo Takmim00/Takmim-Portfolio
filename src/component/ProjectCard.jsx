@@ -1,7 +1,9 @@
+"use client";
+
 import { motion } from "framer-motion";
 import { ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 const ProjectCard = ({ project }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -128,7 +130,7 @@ const ProjectCard = ({ project }) => {
             className="mt-auto w-full"
           >
             <Link
-              to={`/project/${project.id}`}
+              href={`/project/${project.id}`}
               className="group relative inline-flex items-center justify-center px-4 py-2 overflow-hidden font-medium transition-all bg-transparent rounded-lg border border-amber-400 text-amber-400 hover:text-white"
             >
               <span className="absolute inset-0 h-full w-full scale-0 rounded-lg bg-gradient-to-r from-amber-400 to-orange-600 transition-all duration-300 ease-out group-hover:scale-100 group-hover:opacity-90"></span>

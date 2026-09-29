@@ -1,3 +1,5 @@
+"use client";
+
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { FaFigma, FaGithub, FaHtml5, FaNodeJs } from "react-icons/fa";

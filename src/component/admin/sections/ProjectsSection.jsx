@@ -1,3 +1,5 @@
+"use client";
+
 import { Edit2, Plus, Save, Trash2, X } from 'lucide-react';
 import { useState } from "react";
 import { toast, ToastContainer } from "react-toastify";

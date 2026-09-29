@@ -6,9 +6,9 @@ export const defaultPortfolioData = {
     titles: ["Frontend Developer", "UI/UX Enthusiast", "React Specialist"],
     bio: "I craft beautiful, responsive, and user-friendly interfaces that deliver exceptional user experiences.",
     experience: "0+ Years",
-    profileImage: "/src/assets/Takmim (2).jpg",
-    resume: "/src/assets/My_Resume.pdf",
-    logo: "/src/assets/logo.png",
+    profileImage: "/assets/Takmim (2).jpg",
+    resume: "/assets/My_Resume.pdf",
+    logo: "/assets/logo.png",
   },
   contact: {
     email: "takmimm@gmail.com",
@@ -27,7 +27,7 @@ export const defaultPortfolioData = {
   about: {
     description:
       "I'm a junior web developer passionate about building beautiful and functional websites. I specialize in full-stack development and have experience with HTML, CSS, Tailwind CSS, JavaScript, React JS, Node JS, Express JS, MongoDB, and GitHub. I love solving problems and learning new skills. Currently, I'm eager to collaborate and grow in the web development field.",
-    image: "/src/assets/coding.jpg",
+    image: "/assets/coding.jpg",
   },
   skills: [
     {
@@ -354,6 +354,9 @@ const STORAGE_KEY = "portfolio_data";
 
 // Get portfolio data from localStorage or return default
 export const getPortfolioData = () => {
+  if (typeof window === "undefined") {
+    return defaultPortfolioData;
+  }
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
@@ -367,6 +370,7 @@ export const getPortfolioData = () => {
 
 // Save portfolio data to localStorage
 export const savePortfolioData = (data) => {
+  if (typeof window === "undefined") return false;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     return true;
@@ -378,6 +382,7 @@ export const savePortfolioData = (data) => {
 
 // Reset to default data
 export const resetPortfolioData = () => {
+  if (typeof window === "undefined") return false;
   try {
     localStorage.removeItem(STORAGE_KEY);
     return true;

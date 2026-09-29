@@ -1,3 +1,5 @@
+"use client";
+
 import { motion, useInView } from "framer-motion";
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from "react";

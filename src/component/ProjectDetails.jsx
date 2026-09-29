@@ -1,7 +1,11 @@
+"use client";
+
 import { motion, useInView } from "framer-motion";
 import { ArrowLeft, ExternalLink, Github } from "lucide-react";
 import { useRef } from "react";
-import { Link, useParams } from "react-router-dom";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { usePortfolio } from "../context/PortfolioContext";
 const ProjectDetails = () => {
   const { id } = useParams();
   const containerRef = useRef(null);
@@ -157,8 +161,10 @@ const ProjectDetails = () => {
     },
   ];
 
-  // Find the project by ID
-  const project = projectData.find((project) => project.id === parseInt(id));
+  const { portfolioData } = usePortfolio();
+  // Find the project by ID from portfolioData or fallback list
+  const allProjects = [...(portfolioData?.projects || []), ...projectData];
+  const project = allProjects.find((p) => String(p.id) === String(id));
 
   // Generate a gradient based on the project category
   const getCategoryGradient = (category) => {
@@ -181,7 +187,7 @@ const ProjectDetails = () => {
           <h2 className="text-2xl font-bold text-white mb-4">
             Project Not Found
           </h2>
-          <Link to="/">
+          <Link href="/">
             <button className="px-6 py-2 bg-gradient-to-r from-amber-400 to-orange-600 text-white rounded-full">
               Back to Projects
             </button>
@@ -225,7 +231,7 @@ const ProjectDetails = () => {
               animate={isInView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 0.5 }}
             >
-              <Link to="/">
+              <Link href="/">
                 <motion.button
                   className="group relative flex items-center gap-3 px-5 py-2.5 rounded-lg bg-gradient-to-r from-gray-900 to-gray-800 border border-gray-700 hover:border-amber-400 transition-all duration-300"
                   whileHover={{ x: -5 }}

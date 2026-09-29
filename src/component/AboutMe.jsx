@@ -1,8 +1,12 @@
+"use client";
+
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { FiArrowDownRight } from "react-icons/fi";
 import { usePortfolio } from "../context/PortfolioContext";
-import img from '../assets/coding.jpg'
+
+const img = "/assets/coding.jpg";
+
 
 const AboutMe = () => {
   const { portfolioData } = usePortfolio();

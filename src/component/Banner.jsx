@@ -1,10 +1,14 @@
+"use client";
+
 import { motion, useAnimation, useInView } from "framer-motion";
 import { Download, Github, Instagram, Linkedin } from 'lucide-react';
 import { useEffect, useRef, useState } from "react";
 import { FaDiscord } from "react-icons/fa";
 import { usePortfolio } from "../context/PortfolioContext";
-import img from "../assets/Takmim (2).jpg";
-import resume from "../assets/My_Resume.pdf"
+
+const img = "/assets/Takmim (2).jpg";
+const resume = "/assets/My_Resume.pdf";
+
 // TypewriterEffect Component
 const TypewriterEffect = ({ words = ["Frontend Developer"], speed = 100 }) => {
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
@@ -101,6 +105,9 @@ const Banner = () => {
 
   // Calculate transform for 3D effect
   const calculateTransform = (x, y) => {
+    if (typeof window === "undefined") {
+      return { x: 0, y: 0 };
+    }
     const centerX = window.innerWidth / 2;
     const centerY = window.innerHeight / 2;
 

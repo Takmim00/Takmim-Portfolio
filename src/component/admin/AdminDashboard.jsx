@@ -1,3 +1,5 @@
+"use client";
+
 import { Briefcase, Code, Home, Mail, Settings, User } from 'lucide-react';
 import { useState } from "react";
 import { usePortfolio } from "../../context/PortfolioContext";

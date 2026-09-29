@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext, useEffect, useState } from "react";
 import { getPortfolioData, savePortfolioData } from "../utils/portfolioData";
 
@@ -14,6 +16,11 @@ export const usePortfolio = () => {
 export const PortfolioProvider = ({ children }) => {
   const [portfolioData, setPortfolioData] = useState(getPortfolioData());
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    // Sync with localStorage on client mount
+    setPortfolioData(getPortfolioData());
+  }, []);
 
   // Save to localStorage whenever data changes
   useEffect(() => {

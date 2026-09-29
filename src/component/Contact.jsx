@@ -1,3 +1,5 @@
+"use client";
+
 import emailjs from "@emailjs/browser"
 import { motion, useAnimation, useInView } from "framer-motion"
 import { Github, Instagram, Linkedin, Loader2, Mail, MapPin, Phone, Send, Twitter } from 'lucide-react'
