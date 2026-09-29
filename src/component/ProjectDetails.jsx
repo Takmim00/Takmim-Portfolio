@@ -287,24 +287,26 @@ const ProjectDetails = () => {
               </div>
             </div>
             {/* Screenshots Gallery */}
-            <div className="mb-8">
-              <h3 className="text-xl font-bold text-white mb-4">Screenshots</h3>
-              <div className="grid grid-cols-3 gap-4">
-                {project.screenshots.map((screenshot, index) => (
-                  <div
-                    key={index}
-                    className="relative rounded-lg overflow-hidden border border-gray-800 hover:border-amber-400 transition-colors duration-300"
-                  >
-                    <img
-                      src={screenshot || "/placeholder.svg"}
-                      alt={`${project.title} screenshot ${index + 1}`}
-                      className="w-full h-32 object-cover"
-                    />
-                  </div>
-                ))}
+            {project.screenshots && project.screenshots.length > 0 && (
+              <div className="mb-8">
+                <h3 className="text-xl font-bold text-white mb-4">Screenshots</h3>
+                <div className="grid grid-cols-3 gap-4">
+                  {project.screenshots.map((screenshot, index) => (
+                    <div
+                      key={index}
+                      className="relative rounded-lg overflow-hidden border border-gray-800 hover:border-amber-400 transition-colors duration-300"
+                    >
+                      <img
+                        src={screenshot || "/placeholder.svg"}
+                        alt={`${project.title} screenshot ${index + 1}`}
+                        className="w-full h-32 object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-            {/* Project Description */}
+            )}
+            {/* Project Overview */}
             <div className="mb-8">
               <h3 className="text-xl font-bold text-white mb-4">
                 Project Overview
@@ -314,21 +316,23 @@ const ProjectDetails = () => {
               </p>
             </div>
             {/* Features List */}
-            <div className="mb-8">
-              <h3 className="text-xl font-bold text-white mb-4">
-                Key Features
-              </h3>
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {project.features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <div
-                      className={`mt-1 min-w-2 min-h-2 rounded-full bg-gradient-to-r ${gradient}`}
-                    ></div>
-                    <span className="text-gray-300">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {project.features && project.features.length > 0 && (
+              <div className="mb-8">
+                <h3 className="text-xl font-bold text-white mb-4">
+                  Key Features
+                </h3>
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {project.features.map((feature, index) => (
+                    <li key={index} className="flex items-start gap-2">
+                      <div
+                        className={`mt-1 min-w-2 min-h-2 rounded-full bg-gradient-to-r ${gradient}`}
+                      ></div>
+                      <span className="text-gray-300">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </motion.div>
           {/* Right Column - Technologies and Links */}
           <motion.div
@@ -343,7 +347,7 @@ const ProjectDetails = () => {
                 Technologies Used
               </h3>
               <div className="flex flex-wrap gap-2">
-                {project.technology.map((tech, index) => (
+                {(project.technology || []).map((tech, index) => (
                   <motion.span
                     key={index}
                     className="px-3 py-1 bg-gray-800 text-gray-300 rounded-full text-sm"
