@@ -1,3 +1,27 @@
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+/dist
+/dist-ssr
+
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Firebase
+/.firebase/
+
+# Environment variables
+.env*.local
+.env
+
 # Logs
 logs
 *.log
@@ -6,11 +30,6 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
 
 # Editor directories and files
 .vscode/*
