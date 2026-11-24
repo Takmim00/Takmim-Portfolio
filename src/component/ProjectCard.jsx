@@ -5,158 +5,128 @@ import { ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 
-const ProjectCard = ({ project }) => {
-  const [isHovered, setIsHovered] = useState(false);
-  // Generate a gradient based on the project category
-  const getCategoryGradient = (category) => {
-    switch (category) {
-      case "Education":
-        return "from-amber-400 to-orange-600";
-      case "Entertainment":
-        return "from-blue-400 to-purple-600";
-      case "Business":
-        return "from-green-400 to-teal-600";
-      default:
-        return "from-gray-400 to-gray-600";
-    }
+export default function ProjectCard({ project }) {
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    setRotateX(-(y / rect.height) * 12);
+    setRotateY((x / rect.width) * 12);
   };
-  const gradient = getCategoryGradient(project.category);
+
+  const handleMouseLeave = () => {
+    setRotateX(0);
+    setRotateY(0);
+  };
+
   return (
     <motion.div
-      className="group relative h-full"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      whileHover={{ y: -5 }}
-      transition={{ duration: 0.3 }}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6 }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
+        transition: "transform 0.15s ease-out",
+      }}
+      className="group relative rounded-3xl bg-[#0b101e]/75 border border-white/10 overflow-hidden backdrop-blur-2xl hover:border-indigo-400/50 transition-colors duration-500 flex flex-col justify-between shadow-[0_15px_40px_rgba(0,0,0,0.6)]"
     >
-      {/* Animated Border */}
-      <div
-        className={`absolute -inset-0.5 rounded-xl bg-gradient-to-r ${gradient} opacity-75 blur-sm group-hover:opacity-100 transition-opacity duration-300`}
-      ></div>
-      {/* Card Content */}
-      <div className="relative bg-gray-900 rounded-lg overflow-hidden h-full flex flex-col">
-        {/* Image Container */}
-        <div className="relative overflow-hidden h-56">
-          <motion.img
-            src={project.image}
-            alt={project.title}
-            className="w-full h-full object-cover object-top"
-            initial={{ scale: 1 }}
-            animate={{ scale: isHovered ? 1.05 : 1 }}
-            transition={{ duration: 0.5 }}
-          />
-          {/* Category Badge */}
-          <div className="absolute top-3 left-3">
-            <div
-              className={`px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r ${gradient} text-white`}
-            >
-              {project.category}
-            </div>
-          </div>
-          {/* Overlay with Quick Links */}
-          <motion.div
-            className="absolute inset-0 bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: isHovered ? 1 : 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="flex gap-4">
-              <a
-                href={project.liveLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white text-black p-2 rounded-full hover:bg-amber-400 transition-colors duration-300"
-                aria-label="View live site"
-              >
-                <ExternalLink className="w-5 h-5" />
-              </a>
-              <a
-                href={project.clientRepo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white text-black p-2 rounded-full hover:bg-amber-400 transition-colors duration-300"
-                aria-label="View client repository"
-              >
-                <Github className="w-5 h-5" />
-              </a>
-              {project.serverRepo && (
-                <a
-                  href={project.serverRepo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-white text-black p-2 rounded-full hover:bg-amber-400 transition-colors duration-300"
-                  aria-label="View server repository"
-                >
-                  <Github className="w-5 h-5" />
-                </a>
-              )}
-            </div>
-          </motion.div>
+      {/* Background Soft Glow */}
+      <div className="absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl pointer-events-none blur-xl bg-gradient-to-br from-indigo-500/15 via-purple-500/10 to-cyan-500/15" />
+
+      {/* Image Showcase */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/80 border-b border-white/10">
+        <img
+          src={project.image}
+          alt={project.title}
+          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-80 group-hover:opacity-40 transition-opacity" />
+
+        {/* Category Pill */}
+        <div className="absolute top-4 left-4 z-10">
+          <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/80 border border-indigo-400/30 text-indigo-300 backdrop-blur-md shadow-md">
+            {project.category || "Project"}
+          </span>
         </div>
-        {/* Text Content */}
-        <div className="p-6 flex flex-col flex-grow">
-          <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-            {project.title}
-            <motion.div
-              animate={isHovered ? { rotate: 45, x: 3 } : { rotate: 0, x: 0 }}
-              transition={{ duration: 0.3 }}
+
+        {/* Circular Action Buttons (Live Demo & Github) */}
+        <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+          {project.liveLink && (
+            <a
+              href={project.liveLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Live Demo"
+              className="w-9 h-9 rounded-full bg-black/80 border border-white/20 text-white hover:text-indigo-300 hover:border-indigo-400 flex items-center justify-center backdrop-blur-md transition-all duration-200 shadow-md hover:scale-110"
             >
-              <ArrowUpRight className="w-5 h-5 text-amber-400" />
-            </motion.div>
-          </h3>
-          <p className="text-gray-400 text-sm mb-4 flex-grow">
-            {project.bifDescription}
-          </p>
-          {/* Technology Tags */}
-          <div className="flex flex-wrap gap-2 mb-4">
-            {project.technology.slice(0, 3).map((tech, index) => (
-              <span
-                key={index}
-                className="text-xs bg-gray-800 text-gray-300 px-2 py-1 rounded-full"
-              >
-                {tech}
-              </span>
-            ))}
-            {project.technology.length > 3 && (
-              <span className="text-xs bg-gray-800 text-gray-300 px-2 py-1 rounded-full">
-                +{project.technology.length - 3} more
-              </span>
-            )}
-          </div>
-          {/* View Details Button */}
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            transition={{ duration: 0.2 }}
-            className="mt-auto w-full"
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          )}
+          {project.clientRepo && (
+            <a
+              href={project.clientRepo}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Client Repository"
+              className="w-9 h-9 rounded-full bg-black/80 border border-white/20 text-white hover:text-purple-300 hover:border-purple-400 flex items-center justify-center backdrop-blur-md transition-all duration-200 shadow-md hover:scale-110"
+            >
+              <Github className="w-4 h-4" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="p-6 flex flex-col flex-grow justify-between space-y-4">
+        <div className="space-y-2">
+          <Link
+            href={`/project/${project.id}`}
+            className="inline-flex items-center gap-2 group/title"
           >
-            <Link
-              href={`/project/${project.id}`}
-              className="group relative inline-flex items-center justify-center px-4 py-2 overflow-hidden font-medium transition-all bg-transparent rounded-lg border border-amber-400 text-amber-400 hover:text-white"
+            <h3 className="text-xl font-bold text-white group-hover/title:text-indigo-300 transition-colors">
+              {project.title}
+            </h3>
+            <ArrowUpRight className="w-4 h-4 text-indigo-400 group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 transition-transform" />
+          </Link>
+          <p className="text-gray-300 text-sm line-clamp-2 leading-relaxed">
+            {project.bifDescription || project.description}
+          </p>
+        </div>
+
+        {/* Tech Stack Pills */}
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {project.technology?.slice(0, 4).map((tech, i) => (
+            <span
+              key={i}
+              className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.04] border border-white/10 text-gray-300"
             >
-              <span className="absolute inset-0 h-full w-full scale-0 rounded-lg bg-gradient-to-r from-amber-400 to-orange-600 transition-all duration-300 ease-out group-hover:scale-100 group-hover:opacity-90"></span>
-              <span className="relative flex items-center gap-2">
-                View Details
-                <svg
-                  className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M14 5l7 7m0 0l-7 7m7-7H3"
-                  ></path>
-                </svg>
-              </span>
-            </Link>
-          </motion.div>
+              {tech}
+            </span>
+          ))}
+          {project.technology?.length > 4 && (
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+              +{project.technology.length - 4}
+            </span>
+          )}
+        </div>
+
+        {/* View Details Button */}
+        <div className="pt-2 border-t border-white/10">
+          <Link
+            href={`/project/${project.id}`}
+            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-center text-gray-200 bg-white/[0.04] hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-600 hover:text-white border border-white/10 hover:border-transparent transition-all duration-300 flex items-center justify-center gap-1.5"
+          >
+            <span>View Full Details</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
     </motion.div>
   );
-};
-
-export default ProjectCard;
+}

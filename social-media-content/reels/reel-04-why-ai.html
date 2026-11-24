@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurevian - 5 Reasons Your Startup Needs AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a; font-family: 'Space Grotesk', sans-serif;
+    display: flex; justify-content: center; align-items: center;
+    width: 100vw; height: 100vh; overflow: hidden; color: #fff;
+  }
+  .container {
+    width: 1080px; height: 1920px;
+    transform: scale(calc(min(100vw / 1080, 100vh / 1920)));
+    background: #0a0a0f; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+  }
+  /* Grid background */
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(99,102,241,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove { to { background-position: 60px 60px; } }
+
+  .bg-glow {
+    position: absolute; width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(99,102,241,0.2), transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100%{scale:1;opacity:0.5} 50%{scale:1.2;opacity:0.8} }
+
+  /* Title section */
+  .title-area { position: relative; z-index: 2; text-align: center; margin-bottom: 80px; }
+  .title-small {
+    font-size: 28px; font-weight: 400; color: rgba(255,255,255,0.5);
+    letter-spacing: 3px; opacity: 0;
+    animation: fadeIn 0.5s 0.3s forwards;
+  }
+  .title-big {
+    font-size: 64px; font-weight: 700; margin-top: 10px;
+    opacity: 0; transform: scale(0.8);
+    animation: scaleIn 0.7s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .title-big span {
+    background: linear-gradient(135deg, #fff, #a5b4fc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes scaleIn { to { opacity: 1; transform: scale(1); } }
+
+  /* Reason slides */
+  .reasons { position: relative; z-index: 2; width: 850px; height: 200px; }
+  .reason {
+    position: absolute; inset: 0; display: flex; align-items: flex-start; gap: 30px;
+    opacity: 0;
+  }
+  .reason-num {
+    font-size: 120px; font-weight: 700; line-height: 1;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    min-width: 130px; text-align: center;
+  }
+  .reason-content { display: flex; flex-direction: column; gap: 10px; padding-top: 15px; }
+  .reason-title { font-size: 38px; font-weight: 600; }
+  .reason-desc { font-size: 26px; font-weight: 300; color: rgba(255,255,255,0.5); line-height: 1.4; }
+
+  .reason:nth-child(1) { animation: reasonIn 0.5s 2s forwards, reasonOut 0.4s 3.8s forwards; }
+  .reason:nth-child(2) { animation: reasonIn 0.5s 4s forwards, reasonOut 0.4s 5.8s forwards; }
+  .reason:nth-child(3) { animation: reasonIn 0.5s 6s forwards, reasonOut 0.4s 7.8s forwards; }
+  .reason:nth-child(4) { animation: reasonIn 0.5s 8s forwards, reasonOut 0.4s 9.8s forwards; }
+  .reason:nth-child(5) { animation: reasonIn 0.5s 10s forwards, reasonOut 0.4s 11.5s forwards; }
+
+  @keyframes reasonIn { to { opacity: 1; } }
+  @keyframes reasonOut { to { opacity: 0; transform: translateX(-40px); } }
+
+  /* CTA */
+  .cta-area {
+    position: absolute; bottom: 200px; z-index: 2; text-align: center;
+    opacity: 0; animation: fadeUp 0.8s 12s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .cta-question { font-size: 40px; font-weight: 600; margin-bottom: 25px; }
+  .cta-logo {
+    font-size: 52px; font-weight: 700; letter-spacing: 5px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .cta-sub { font-size: 26px; color: rgba(255,255,255,0.4); margin-top: 12px; letter-spacing: 2px; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(-10px); } }
+
+  /* Counter dots */
+  .dots {
+    position: absolute; bottom: 130px; z-index: 2;
+    display: flex; gap: 12px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+  .dot:nth-child(1) { animation: dotActive 1.8s 2s forwards, dotDone 0.3s 3.8s forwards; }
+  .dot:nth-child(2) { animation: dotActive 1.8s 4s forwards, dotDone 0.3s 5.8s forwards; }
+  .dot:nth-child(3) { animation: dotActive 1.8s 6s forwards, dotDone 0.3s 7.8s forwards; }
+  .dot:nth-child(4) { animation: dotActive 1.8s 8s forwards, dotDone 0.3s 9.8s forwards; }
+  .dot:nth-child(5) { animation: dotActive 1.8s 10s forwards; }
+  @keyframes dotActive { to { background: #6366f1; box-shadow: 0 0 10px #6366f1; } }
+  @keyframes dotDone { to { background: rgba(99,102,241,0.3); box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="grid-bg"></div>
+  <div class="bg-glow"></div>
+  <div class="title-area">
+    <div class="title-small">5 Reasons</div>
+    <div class="title-big"><span>Your Startup Needs AI</span></div>
+  </div>
+  <div class="reasons">
+    <div class="reason">
+      <div class="reason-num">01</div>
+      <div class="reason-content">
+        <div class="reason-title">Automate Repetitive Tasks</div>
+        <div class="reason-desc">Save 40+ hours/month on manual work</div>
+      </div>
+    </div>
+    <div class="reason">
+      <div class="reason-num">02</div>
+      <div class="reason-content">
+        <div class="reason-title">Smarter Customer Experience</div>
+        <div class="reason-desc">AI chatbots & personalization that convert</div>
+      </div>
+    </div>
+    <div class="reason">
+      <div class="reason-num">03</div>
+      <div class="reason-content">
+        <div class="reason-title">Data-Driven Decisions</div>
+        <div class="reason-desc">Let AI analyze patterns humans miss</div>
+      </div>
+    </div>
+    <div class="reason">
+      <div class="reason-num">04</div>
+      <div class="reason-content">
+        <div class="reason-title">Scale Without Hiring</div>
+        <div class="reason-desc">AI handles growth, you handle vision</div>
+      </div>
+    </div>
+    <div class="reason">
+      <div class="reason-num">05</div>
+      <div class="reason-content">
+        <div class="reason-title">Stay Ahead of Competition</div>
+        <div class="reason-desc">87% of top startups already use AI</div>
+      </div>
+    </div>
+  </div>
+  <div class="cta-area">
+    <div class="cta-question">Ready to integrate AI?</div>
+    <div class="cta-logo">AUREVIAN</div>
+    <div class="cta-sub">We build AI-first solutions.</div>
+  </div>
+  <div class="dots">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+</body>
+</html>

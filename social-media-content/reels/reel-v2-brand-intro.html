@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurevian — Brand Intro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;width:100vw;height:100vh;display:flex;justify-content:center;align-items:center}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}
+.frame{
+  position:relative;z-index:1;
+  width:1080px;height:1920px;
+  transform:scale(calc(min(100vw/1080,100vh/1920)));
+  overflow:hidden;
+}
+/* Film grain overlay */
+.grain{
+  position:absolute;inset:0;z-index:100;pointer-events:none;
+  opacity:0.06;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:128px 128px;
+  animation:grainShift 0.3s steps(3) infinite;
+}
+@keyframes grainShift{0%{transform:translate(0,0)}33%{transform:translate(-2px,3px)}66%{transform:translate(3px,-1px)}100%{transform:translate(-1px,-3px)}}
+
+/* Vignette */
+.vignette{
+  position:absolute;inset:0;z-index:99;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.7) 100%);
+}
+
+/* Scan line */
+.scanline{
+  position:absolute;left:0;width:100%;height:3px;z-index:98;
+  background:linear-gradient(90deg,transparent,rgba(99,102,241,0.15),rgba(34,211,238,0.15),transparent);
+  opacity:0;pointer-events:none;
+}
+
+/* All content sections */
+.section{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;opacity:0;pointer-events:none}
+
+/* Section 1: Hook */
+.s1-hook{font-family:'Syne',sans-serif;font-size:52px;font-weight:500;color:rgba(255,255,255,0.5);letter-spacing:4px;text-transform:uppercase;text-align:center}
+.s1-question{font-family:'Syne',sans-serif;font-size:88px;font-weight:800;color:#fff;margin-top:15px;text-align:center;line-height:1.1}
+.s1-question em{font-style:normal;background:linear-gradient(135deg,#818cf8,#6366f1,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* Section 2: Logo Reveal */
+.s2-pre{font-family:'Inter',sans-serif;font-size:24px;font-weight:400;letter-spacing:12px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:20px}
+.s2-logo{font-family:'Syne',sans-serif;font-size:120px;font-weight:800;letter-spacing:14px;color:#fff;position:relative}
+.s2-logo .letter{display:inline-block;opacity:0}
+.s2-line{width:0;height:2px;background:linear-gradient(90deg,#6366f1,#22d3ee);margin-top:20px;box-shadow:0 0 30px rgba(99,102,241,0.5)}
+.s2-tagline{font-family:'Inter',sans-serif;font-size:34px;font-weight:300;color:rgba(255,255,255,0.6);margin-top:35px;letter-spacing:1px;text-align:center;max-width:800px;line-height:1.5}
+
+/* Section 3: Services */
+.s3-title{font-family:'Syne',sans-serif;font-size:42px;font-weight:600;color:rgba(255,255,255,0.4);letter-spacing:6px;text-transform:uppercase;margin-bottom:60px}
+.s3-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:800px}
+.s3-card{
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);
+  border-radius:20px;padding:35px 30px;text-align:center;
+  backdrop-filter:blur(10px);opacity:0;transform:scale(0.8) translateY(30px);
+}
+.s3-card-icon{font-size:40px;margin-bottom:12px}
+.s3-card-name{font-family:'Syne',sans-serif;font-size:26px;font-weight:600;color:#fff}
+.s3-card-desc{font-family:'Inter',sans-serif;font-size:18px;font-weight:300;color:rgba(255,255,255,0.4);margin-top:6px}
+
+/* Section 4: Stats */
+.s4-wrapper{display:flex;gap:80px}
+.s4-stat{text-align:center;opacity:0;transform:translateY(40px)}
+.s4-num{font-family:'Syne',sans-serif;font-size:90px;font-weight:800;background:linear-gradient(135deg,#6366f1,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.s4-label{font-family:'Inter',sans-serif;font-size:22px;font-weight:400;color:rgba(255,255,255,0.4);margin-top:5px;letter-spacing:2px}
+
+/* Section 5: CTA / Closing */
+.s5-top{font-family:'Inter',sans-serif;font-size:28px;font-weight:300;color:rgba(255,255,255,0.4);letter-spacing:3px;margin-bottom:25px}
+.s5-cta{font-family:'Syne',sans-serif;font-size:64px;font-weight:800;color:#fff;text-align:center;line-height:1.2}
+.s5-cta span{background:linear-gradient(135deg,#818cf8,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.s5-divider{width:80px;height:2px;background:linear-gradient(90deg,#6366f1,#22d3ee);margin:40px 0;opacity:0.6}
+.s5-contact{display:flex;flex-direction:column;gap:14px;align-items:center}
+.s5-contact-item{font-family:'Inter',sans-serif;font-size:26px;font-weight:400;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:12px}
+
+/* Closing pattern */
+.closing{
+  position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;opacity:0;pointer-events:none;
+}
+.closing-logo{font-family:'Syne',sans-serif;font-size:72px;font-weight:800;letter-spacing:8px;color:#fff}
+.closing-bar{width:0;height:3px;background:linear-gradient(90deg,#6366f1,#8b5cf6,#22d3ee);margin-top:25px;box-shadow:0 0 20px rgba(99,102,241,0.4)}
+.closing-url{font-family:'Inter',sans-serif;font-size:24px;color:rgba(255,255,255,0.3);letter-spacing:5px;margin-top:20px;opacity:0}
+.closing-loc{font-family:'Inter',sans-serif;font-size:18px;color:rgba(255,255,255,0.2);letter-spacing:3px;margin-top:12px;opacity:0}
+
+/* Flash transition */
+.flash{position:absolute;inset:0;z-index:90;background:#fff;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="frame" id="frame">
+  <div class="grain"></div>
+  <div class="vignette"></div>
+  <div class="scanline" id="scanline"></div>
+  <div class="flash" id="flash"></div>
+
+  <!-- Section 1: Hook -->
+  <div class="section" id="s1">
+    <div class="s1-hook" id="s1-hook">What if your idea could</div>
+    <div class="s1-question" id="s1-question"><em>Think, Adapt & Scale?</em></div>
+  </div>
+
+  <!-- Section 2: Logo Reveal -->
+  <div class="section" id="s2">
+    <div class="s2-pre" id="s2-pre">Introducing</div>
+    <div class="s2-logo" id="s2-logo">
+      <span class="letter">A</span><span class="letter">U</span><span class="letter">R</span><span class="letter">E</span><span class="letter">V</span><span class="letter">I</span><span class="letter">A</span><span class="letter">N</span>
+    </div>
+    <div class="s2-line" id="s2-line"></div>
+    <div class="s2-tagline" id="s2-tagline">Engineering intelligent products<br>for the next era.</div>
+  </div>
+
+  <!-- Section 3: Services -->
+  <div class="section" id="s3">
+    <div class="s3-title" id="s3-title">What We Build</div>
+    <div class="s3-grid" id="s3-grid">
+      <div class="s3-card"><div class="s3-card-icon">🎨</div><div class="s3-card-name">Brand Identity</div><div class="s3-card-desc">Premium visual design</div></div>
+      <div class="s3-card"><div class="s3-card-icon">💻</div><div class="s3-card-name">Web & SaaS</div><div class="s3-card-desc">Scalable platforms</div></div>
+      <div class="s3-card"><div class="s3-card-icon">🤖</div><div class="s3-card-name">AI Automation</div><div class="s3-card-desc">Intelligent workflows</div></div>
+      <div class="s3-card"><div class="s3-card-icon">🧠</div><div class="s3-card-name">LLM Integration</div><div class="s3-card-desc">Custom AI models</div></div>
+      <div class="s3-card"><div class="s3-card-icon">📊</div><div class="s3-card-name">Digital Marketing</div><div class="s3-card-desc">Data-driven growth</div></div>
+      <div class="s3-card"><div class="s3-card-icon">🚀</div><div class="s3-card-name">Product Launch</div><div class="s3-card-desc">Strategy to market</div></div>
+    </div>
+  </div>
+
+  <!-- Section 4: Stats -->
+  <div class="section" id="s4">
+    <div class="s4-wrapper" id="s4-wrapper">
+      <div class="s4-stat"><div class="s4-num" id="stat1">0</div><div class="s4-label">Projects</div></div>
+      <div class="s4-stat"><div class="s4-num" id="stat2">0</div><div class="s4-label">Clients</div></div>
+      <div class="s4-stat"><div class="s4-num" id="stat3">0%</div><div class="s4-label">Uptime</div></div>
+    </div>
+  </div>
+
+  <!-- Section 5: CTA -->
+  <div class="section" id="s5">
+    <div class="s5-top" id="s5-top">Ready to build?</div>
+    <div class="s5-cta" id="s5-cta">Let's turn your idea<br>into a <span>product.</span></div>
+    <div class="s5-divider" id="s5-divider"></div>
+    <div class="s5-contact" id="s5-contact">
+      <div class="s5-contact-item">📧 hello@aurevian.agency</div>
+      <div class="s5-contact-item">🌐 aurevian.agency</div>
+    </div>
+  </div>
+
+  <!-- Closing Pattern -->
+  <div class="closing" id="closing">
+    <div class="closing-logo" id="cl-logo">AUREVIAN</div>
+    <div class="closing-bar" id="cl-bar"></div>
+    <div class="closing-url" id="cl-url">aurevian.agency</div>
+    <div class="closing-loc" id="cl-loc">Bangladesh · Worldwide</div>
+  </div>
+</div>
+
+<script>
+// ============ AUDIO ENGINE (Web Audio API) ============
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx;
+function initAudio() {
+  actx = new AudioCtx();
+}
+
+function playPad(freq, start, dur, vol=0.06) {
+  if(!actx) return;
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  const f = actx.createBiquadFilter();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(freq, actx.currentTime + start);
+  f.type = 'lowpass'; f.frequency.value = 800; f.Q.value = 1;
+  g.gain.setValueAtTime(0, actx.currentTime + start);
+  g.gain.linearRampToValueAtTime(vol, actx.currentTime + start + 0.8);
+  g.gain.setValueAtTime(vol, actx.currentTime + start + dur - 1);
+  g.gain.linearRampToValueAtTime(0, actx.currentTime + start + dur);
+  o.connect(f); f.connect(g); g.connect(actx.destination);
+  o.start(actx.currentTime + start);
+  o.stop(actx.currentTime + start + dur);
+}
+
+function playNote(freq, start, dur, vol=0.04) {
+  if(!actx) return;
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(freq, actx.currentTime + start);
+  g.gain.setValueAtTime(0, actx.currentTime + start);
+  g.gain.linearRampToValueAtTime(vol, actx.currentTime + start + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + start + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(actx.currentTime + start);
+  o.stop(actx.currentTime + start + dur);
+}
+
+function playImpact(start, vol=0.15) {
+  if(!actx) return;
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(80, actx.currentTime + start);
+  o.frequency.exponentialRampToValueAtTime(30, actx.currentTime + start + 0.5);
+  g.gain.setValueAtTime(vol, actx.currentTime + start);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + start + 0.6);
+  o.connect(g); g.connect(actx.destination);
+  o.start(actx.currentTime + start);
+  o.stop(actx.currentTime + start + 0.7);
+  // noise layer
+  const bufSize = actx.sampleRate * 0.3;
+  const buf = actx.createBuffer(1, bufSize, actx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<bufSize;i++) data[i] = (Math.random()*2-1)*0.3;
+  const ns = actx.createBufferSource();
+  ns.buffer = buf;
+  const ng = actx.createGain();
+  ng.gain.setValueAtTime(vol*0.3, actx.currentTime + start);
+  ng.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + start + 0.2);
+  ns.connect(ng); ng.connect(actx.destination);
+  ns.start(actx.currentTime + start);
+  ns.stop(actx.currentTime + start + 0.3);
+}
+
+function playWhoosh(start) {
+  if(!actx) return;
+  const bufSize = actx.sampleRate * 0.4;
+  const buf = actx.createBuffer(1, bufSize, actx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<bufSize;i++) data[i] = (Math.random()*2-1);
+  const s = actx.createBufferSource(); s.buffer = buf;
+  const f = actx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1000; f.Q.value=2;
+  f.frequency.setValueAtTime(500, actx.currentTime+start);
+  f.frequency.linearRampToValueAtTime(3000, actx.currentTime+start+0.2);
+  f.frequency.linearRampToValueAtTime(800, actx.currentTime+start+0.4);
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0, actx.currentTime+start);
+  g.gain.linearRampToValueAtTime(0.06, actx.currentTime+start+0.1);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+start+0.4);
+  s.connect(f); f.connect(g); g.connect(actx.destination);
+  s.start(actx.currentTime+start); s.stop(actx.currentTime+start+0.5);
+}
+
+function playRiser(start, dur) {
+  if(!actx) return;
+  const bufSize = actx.sampleRate * dur;
+  const buf = actx.createBuffer(1, bufSize, actx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<bufSize;i++) data[i] = (Math.random()*2-1);
+  const s = actx.createBufferSource(); s.buffer = buf;
+  const f = actx.createBiquadFilter(); f.type='bandpass'; f.Q.value=5;
+  f.frequency.setValueAtTime(200, actx.currentTime+start);
+  f.frequency.exponentialRampToValueAtTime(4000, actx.currentTime+start+dur);
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0, actx.currentTime+start);
+  g.gain.linearRampToValueAtTime(0.08, actx.currentTime+start+dur*0.8);
+  g.gain.linearRampToValueAtTime(0, actx.currentTime+start+dur);
+  s.connect(f); f.connect(g); g.connect(actx.destination);
+  s.start(actx.currentTime+start); s.stop(actx.currentTime+start+dur);
+}
+
+function playSoundscape() {
+  // Ambient pads (whole duration)
+  playPad(130.81, 0, 25, 0.04);   // C3
+  playPad(164.81, 0, 25, 0.03);   // E3
+  playPad(196.00, 0, 25, 0.03);   // G3
+  playPad(261.63, 2, 20, 0.02);   // C4
+
+  // Section transitions - impacts
+  playImpact(0.3, 0.12);      // Opening hit
+  playImpact(4.8, 0.15);      // Logo reveal
+  playImpact(10, 0.1);        // Services
+  playImpact(15, 0.1);        // Stats
+  playImpact(18, 0.12);       // CTA
+  playImpact(21.5, 0.18);     // Closing hit
+
+  // Whoosh transitions
+  playWhoosh(4.5);
+  playWhoosh(9.7);
+  playWhoosh(14.7);
+  playWhoosh(17.7);
+  playWhoosh(21.2);
+
+  // Melodic notes (arpeggios)
+  const melody = [261.63,329.63,392,523.25,392,329.63];
+  melody.forEach((f,i) => {
+    playNote(f, 5.5 + i*0.3, 1.5, 0.03);
+    playNote(f, 11 + i*0.25, 1.2, 0.025);
+  });
+
+  // Rising tension before closing
+  playRiser(19.5, 2);
+
+  // Final chord
+  playPad(130.81, 21.5, 4, 0.06);
+  playPad(164.81, 21.5, 4, 0.05);
+  playPad(196.00, 21.5, 4, 0.04);
+  playPad(261.63, 21.5, 4, 0.03);
+  playNote(523.25, 21.8, 3, 0.04);
+}
+
+// ============ PARTICLE SYSTEM (Canvas) ============
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H;
+const particles = [];
+const flowLines = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.5;
+    this.vy = (Math.random() - 0.5) * 0.5;
+    this.size = Math.random() * 2 + 0.5;
+    this.alpha = Math.random() * 0.3 + 0.05;
+    this.color = Math.random() > 0.5 ? '99,102,241' : '34,211,238';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if(this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.color},${this.alpha})`;
+    ctx.fill();
+  }
+}
+
+for(let i = 0; i < 80; i++) particles.push(new Particle());
+
+// Flowing connection lines
+function drawConnections() {
+  for(let i = 0; i < particles.length; i++) {
+    for(let j = i+1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(99,102,241,${0.06 * (1 - dist/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+// Animated gradient orbs
+let orbAngle = 0;
+function drawOrbs() {
+  orbAngle += 0.003;
+  const orbs = [
+    {x: W*0.3 + Math.sin(orbAngle)*100, y: H*0.3 + Math.cos(orbAngle*0.7)*80, r: 250, c: '99,102,241'},
+    {x: W*0.7 + Math.cos(orbAngle*0.8)*120, y: H*0.6 + Math.sin(orbAngle*0.6)*100, r: 200, c: '139,92,246'},
+    {x: W*0.5 + Math.sin(orbAngle*1.2)*80, y: H*0.8 + Math.cos(orbAngle)*60, r: 180, c: '34,211,238'},
+  ];
+  orbs.forEach(o => {
+    const grad = ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
+    grad.addColorStop(0, `rgba(${o.c},0.12)`);
+    grad.addColorStop(1, `rgba(${o.c},0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(o.x-o.r, o.y-o.r, o.r*2, o.r*2);
+  });
+}
+
+function animateCanvas() {
+  ctx.clearRect(0, 0, W, H);
+  drawOrbs();
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawConnections();
+  requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
+
+// ============ ANIMATION TIMELINE ENGINE ============
+function ease(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; } // cubic ease-in-out
+function easeOut(t) { return 1 - Math.pow(1-t, 4); }
+function easeIn(t) { return t*t*t; }
+
+function animate(el, props, dur, delay=0) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const start = performance.now();
+      const initial = {};
+      for(const k in props) {
+        if(k === 'opacity') initial[k] = parseFloat(getComputedStyle(el).opacity) || 0;
+        else if(k === 'translateY') initial[k] = 0;
+        else if(k === 'translateX') initial[k] = 0;
+        else if(k === 'scale') initial[k] = parseFloat(el.dataset.scale) || 1;
+        else if(k === 'blur') initial[k] = parseFloat(el.dataset.blur) || 0;
+        else if(k === 'width') initial[k] = parseFloat(getComputedStyle(el).width) || 0;
+      }
+      function tick(now) {
+        let t = Math.min((now - start) / dur, 1);
+        let et = ease(t);
+        let transform = '';
+        let filter = '';
+        for(const k in props) {
+          const v = initial[k] + (props[k] - initial[k]) * et;
+          if(k === 'opacity') el.style.opacity = v;
+          else if(k === 'translateY') transform += `translateY(${v}px) `;
+          else if(k === 'translateX') transform += `translateX(${v}px) `;
+          else if(k === 'scale') { transform += `scale(${v}) `; el.dataset.scale = v; }
+          else if(k === 'blur') { filter += `blur(${v}px) `; el.dataset.blur = v; }
+          else if(k === 'width') el.style.width = v + 'px';
+        }
+        if(transform) el.style.transform = transform;
+        if(filter) el.style.filter = filter;
+        if(t < 1) requestAnimationFrame(tick);
+        else resolve();
+      }
+      requestAnimationFrame(tick);
+    }, delay);
+  });
+}
+
+function flash(dur=120) {
+  const f = document.getElementById('flash');
+  f.style.opacity = '0.7';
+  setTimeout(() => { f.style.transition = `opacity ${dur*3}ms`; f.style.opacity = '0'; }, dur);
+  setTimeout(() => { f.style.transition = ''; }, dur*4);
+}
+
+function scanline() {
+  const sl = document.getElementById('scanline');
+  sl.style.top = '0';
+  sl.style.opacity = '1';
+  sl.style.transition = 'top 0.6s linear, opacity 0.3s';
+  setTimeout(() => { sl.style.top = '100%'; }, 50);
+  setTimeout(() => { sl.style.opacity = '0'; sl.style.transition = ''; }, 600);
+}
+
+// Counter animation
+function countUp(el, target, suffix='', dur=1500) {
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min((now-start)/dur, 1);
+    const v = Math.round(target * easeOut(t));
+    el.textContent = v + suffix;
+    if(t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ============ MAIN TIMELINE ============
+async function runTimeline() {
+  initAudio();
+  playSoundscape();
+  const s1 = document.getElementById('s1');
+  const s2 = document.getElementById('s2');
+  const s3 = document.getElementById('s3');
+  const s4 = document.getElementById('s4');
+  const s5 = document.getElementById('s5');
+  const closing = document.getElementById('closing');
+
+  // === SECTION 1: Hook (0s - 4.5s) ===
+  s1.style.opacity = '1';
+  const hook = document.getElementById('s1-hook');
+  const question = document.getElementById('s1-question');
+  hook.dataset.blur = '10'; hook.style.filter = 'blur(10px)';
+  hook.style.opacity = '0'; hook.style.transform = 'translateY(30px)';
+
+  await animate(hook, {opacity:1, translateY:0, blur:0}, 800, 300);
+  flash();
+  await animate(question, {opacity:1, scale:1}, 700, 400);
+  question.style.opacity = '0'; question.dataset.scale = '0.7';
+  question.style.transform = 'scale(0.7)';
+  await animate(question, {opacity:1, scale:1}, 600);
+
+  await new Promise(r => setTimeout(r, 2000));
+  // Transition out
+  scanline();
+  await animate(s1, {opacity:0, translateY:-30}, 400);
+
+  // === SECTION 2: Logo Reveal (5s - 9.5s) ===
+  s2.style.opacity = '1';
+  flash(80);
+  const pre = document.getElementById('s2-pre');
+  const letters = document.querySelectorAll('.letter');
+  const line = document.getElementById('s2-line');
+  const tagline = document.getElementById('s2-tagline');
+
+  pre.style.opacity = '0'; pre.style.transform = 'translateY(15px)';
+  await animate(pre, {opacity:1, translateY:0}, 500, 200);
+
+  // Staggered letter reveal
+  for(let i = 0; i < letters.length; i++) {
+    letters[i].style.transform = 'translateY(20px) scale(0.8)';
+    setTimeout(() => {
+      animate(letters[i], {opacity:1, translateY:0, scale:1}, 300);
+    }, 400 + i * 80);
+  }
+  await new Promise(r => setTimeout(r, 400 + letters.length * 80 + 300));
+  flash(60);
+
+  // Line expand
+  await animate(line, {width:500}, 600, 100);
+  // Tagline
+  tagline.style.opacity = '0'; tagline.style.transform = 'translateY(20px)';
+  await animate(tagline, {opacity:0.6, translateY:0}, 700, 200);
+
+  await new Promise(r => setTimeout(r, 1500));
+  scanline();
+  await animate(s2, {opacity:0}, 350);
+
+  // === SECTION 3: Services (10s - 14.5s) ===
+  s3.style.opacity = '1';
+  const s3Title = document.getElementById('s3-title');
+  const cards = document.querySelectorAll('.s3-card');
+  s3Title.style.opacity = '0'; s3Title.style.transform = 'translateY(20px)';
+  await animate(s3Title, {opacity:0.4, translateY:0}, 500, 100);
+
+  // Staggered card entry
+  for(let i = 0; i < cards.length; i++) {
+    setTimeout(() => {
+      animate(cards[i], {opacity:1, scale:1, translateY:0}, 400);
+    }, 300 + i * 150);
+  }
+  await new Promise(r => setTimeout(r, 300 + cards.length * 150 + 400));
+
+  await new Promise(r => setTimeout(r, 2000));
+  scanline();
+  await animate(s3, {opacity:0, scale:0.95}, 350);
+
+  // === SECTION 4: Stats (15s - 17.5s) ===
+  s4.style.opacity = '1';
+  flash();
+  const stats = document.querySelectorAll('.s4-stat');
+  for(let i = 0; i < stats.length; i++) {
+    setTimeout(() => {
+      animate(stats[i], {opacity:1, translateY:0}, 500);
+    }, 200 + i * 250);
+  }
+  await new Promise(r => setTimeout(r, 700));
+  countUp(document.getElementById('stat1'), 15, '+', 1200);
+  countUp(document.getElementById('stat2'), 10, '+', 1200);
+  // Special for uptime
+  const stat3El = document.getElementById('stat3');
+  const s3Start = performance.now();
+  function tickUptime(now) {
+    const t = Math.min((now-s3Start)/1200, 1);
+    stat3El.textContent = (99.9 * easeOut(t)).toFixed(1) + '%';
+    if(t < 1) requestAnimationFrame(tickUptime);
+  }
+  requestAnimationFrame(tickUptime);
+
+  await new Promise(r => setTimeout(r, 2500));
+  scanline();
+  await animate(s4, {opacity:0}, 350);
+
+  // === SECTION 5: CTA (18s - 21s) ===
+  s5.style.opacity = '1';
+  const s5top = document.getElementById('s5-top');
+  const s5cta = document.getElementById('s5-cta');
+  const s5div = document.getElementById('s5-divider');
+  const s5con = document.getElementById('s5-contact');
+
+  s5top.style.opacity = '0'; s5top.style.transform = 'translateY(15px)';
+  s5cta.style.opacity = '0'; s5cta.style.transform = 'translateY(25px)';
+  s5con.style.opacity = '0';
+
+  await animate(s5top, {opacity:0.4, translateY:0}, 400, 100);
+  flash(60);
+  await animate(s5cta, {opacity:1, translateY:0}, 600, 200);
+  s5div.style.opacity = '0'; s5div.style.width = '0';
+  await animate(s5div, {opacity:0.6, width:80}, 500, 300);
+  await animate(s5con, {opacity:0.5}, 500, 100);
+
+  await new Promise(r => setTimeout(r, 1800));
+
+  // === CLOSING PATTERN (21.5s - 25s) ===
+  flash(150);
+  await animate(s5, {opacity:0}, 200);
+  closing.style.opacity = '1';
+  const clLogo = document.getElementById('cl-logo');
+  const clBar = document.getElementById('cl-bar');
+  const clUrl = document.getElementById('cl-url');
+  const clLoc = document.getElementById('cl-loc');
+
+  clLogo.style.opacity = '0'; clLogo.dataset.scale = '1.3'; clLogo.style.transform = 'scale(1.3)';
+  clLogo.dataset.blur = '15'; clLogo.style.filter = 'blur(15px)';
+  await animate(clLogo, {opacity:1, scale:1, blur:0}, 700, 200);
+
+  await animate(clBar, {width:400}, 600, 200);
+  clUrl.style.transform = 'translateY(10px)';
+  await animate(clUrl, {opacity:0.3, translateY:0}, 500, 100);
+  clLoc.style.transform = 'translateY(8px)';
+  await animate(clLoc, {opacity:0.2, translateY:0}, 500, 200);
+
+  // Final subtle pulse
+  await new Promise(r => setTimeout(r, 800));
+  await animate(clLogo, {scale:1.03}, 400);
+  await animate(clLogo, {scale:1}, 400);
+}
+
+// Start on click (required for audio)
+document.body.addEventListener('click', () => {
+  runTimeline();
+}, {once: true});
+
+// Visual hint to click
+const hint = document.createElement('div');
+hint.style.cssText = 'position:fixed;z-index:999;top:50%;left:50%;transform:translate(-50%,-50%);color:rgba(255,255,255,0.3);font-family:Inter,sans-serif;font-size:18px;letter-spacing:3px;cursor:pointer;animation:pulse 2s ease-in-out infinite';
+hint.textContent = '▶  CLICK TO PLAY';
+document.body.appendChild(hint);
+const pulseStyle = document.createElement('style');
+pulseStyle.textContent = '@keyframes pulse{0%,100%{opacity:0.3}50%{opacity:0.7}}';
+document.head.appendChild(pulseStyle);
+document.body.addEventListener('click', () => hint.remove(), {once: true});
+</script>
+</body>
+</html>

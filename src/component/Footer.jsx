@@ -1,72 +1,67 @@
 "use client";
 
 import { usePortfolio } from "../context/PortfolioContext";
-import { BsLinkedin } from "react-icons/bs";
-import { FaFacebookSquare } from "react-icons/fa";
-import { FaGithubAlt } from "react-icons/fa6";
+import { FaDiscord, FaFacebook, FaGithub, FaInstagram, FaLinkedin, FaXTwitter } from "react-icons/fa6";
 
-const Footer = () => {
+export default function Footer() {
   const { portfolioData } = usePortfolio();
   const footer = portfolioData?.footer || {};
   const social = portfolioData?.social || {};
 
   return (
-    <footer className="footer footer-center bg-base-200/50 backdrop-blur-md text-base-content rounded-t-2xl p-10 border-t border-gray-800/80">
-      <nav className="grid grid-flow-col gap-6">
-        {(footer.links || []).map((link, index) => (
-          <a
-            key={index}
-            href={link.href}
-            className="link link-hover text-gray-400 hover:text-amber-400 transition-colors"
-          >
-            {link.label}
-          </a>
-        ))}
-      </nav>
-      <nav>
-        <div className="grid grid-flow-col gap-6">
-          {social.linkedin && (
-            <a
-              href={social.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-amber-400 transition-colors"
-              aria-label="LinkedIn profile"
-            >
-              <BsLinkedin className="w-5 h-5" />
-            </a>
-          )}
-          {social.github && (
-            <a
-              href={social.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-amber-400 transition-colors"
-              aria-label="GitHub profile"
-            >
-              <FaGithubAlt className="w-5 h-5" />
-            </a>
-          )}
-          {social.facebook && (
-            <a
-              href={social.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-amber-400 transition-colors"
-              aria-label="Facebook profile"
-            >
-              <FaFacebookSquare className="w-5 h-5" />
-            </a>
-          )}
+    <footer className="relative py-12 px-4 sm:px-6 md:px-8 border-t border-white/10 bg-[#070a13]/90 backdrop-blur-2xl text-center">
+      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+        
+        {/* Brand */}
+        <div className="flex flex-col md:items-start items-center space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-base tracking-wide text-white">
+              Takmim
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span className="text-xs text-gray-400">
+              Frontend Developer
+            </span>
+          </div>
+          <p className="text-xs text-gray-500">
+            Chittagong, Bangladesh
+          </p>
         </div>
-      </nav>
-      <aside>
-        <p className="text-gray-500 text-sm">
-          {footer.copyright || `Copyright © ${new Date().getFullYear()} - All rights reserved by Takmim`}
-        </p>
-      </aside>
+
+        {/* Social Links */}
+        <div className="flex items-center gap-3">
+          {[
+            { icon: FaLinkedin, href: social.linkedin, label: "LinkedIn" },
+            { icon: FaGithub, href: social.github, label: "GitHub" },
+            { icon: FaXTwitter, href: social.twitter, label: "X" },
+            { icon: FaInstagram, href: social.instagram, label: "Instagram" },
+            { icon: FaDiscord, href: social.discord, label: "Discord" },
+            { icon: FaFacebook, href: social.facebook, label: "Facebook" },
+          ].filter(i => i.href).map(({ icon: Icon, href, label }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-9 h-9 rounded-full bg-white/[0.04] border border-white/10 hover:border-indigo-400 text-gray-400 hover:text-white flex items-center justify-center transition-all duration-200 hover:scale-110"
+              aria-label={label}
+            >
+              <Icon className="w-3.5 h-3.5" />
+            </a>
+          ))}
+        </div>
+
+        {/* Copyright */}
+        <div className="flex flex-col md:items-end items-center space-y-1 text-xs text-gray-400">
+          <p>
+            {footer.copyright || `© ${new Date().getFullYear()} A S M Maghferat Takmim. All rights reserved.`}
+          </p>
+          <p className="text-[11px] text-gray-500">
+            Crafted with React, Next.js & Three.js
+          </p>
+        </div>
+
+      </div>
     </footer>
   );
-};
-
-export default Footer;
+}

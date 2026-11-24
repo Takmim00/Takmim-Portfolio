@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurevian - PureMotion Case Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a; font-family: 'Space Grotesk', sans-serif;
+    display: flex; justify-content: center; align-items: center;
+    width: 100vw; height: 100vh; overflow: hidden; color: #fff;
+  }
+  .container {
+    width: 1080px; height: 1920px;
+    transform: scale(calc(min(100vw / 1080, 100vh / 1920)));
+    background: #08060e; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+  }
+  /* Purple gradient bg */
+  .bg-orb { position: absolute; border-radius: 50%; filter: blur(140px); }
+  .bg-orb:nth-child(1) { width: 600px; height: 600px; background: #7c3aed; top: 10%; left: -15%; opacity: 0.35; animation: orbDrift 10s ease-in-out infinite; }
+  .bg-orb:nth-child(2) { width: 500px; height: 500px; background: #4f46e5; bottom: 15%; right: -10%; opacity: 0.3; animation: orbDrift 14s ease-in-out infinite reverse; }
+  @keyframes orbDrift { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,-30px)} }
+
+  /* Case Study label */
+  .label {
+    font-size: 22px; font-weight: 500; letter-spacing: 8px; text-transform: uppercase;
+    color: rgba(167,139,250,0.8); position: relative; z-index: 2;
+    opacity: 0; animation: fadeIn 0.6s 0.5s forwards;
+  }
+  .label::after {
+    content: ''; display: block; width: 0; height: 2px; margin-top: 8px;
+    background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    animation: lineGrow 0.8s 0.8s forwards;
+  }
+  @keyframes lineGrow { to { width: 100%; } }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* Project Name */
+  .project-name {
+    font-size: 108px; font-weight: 700; margin-top: 30px;
+    background: linear-gradient(135deg, #c084fc, #7c3aed, #a78bfa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    position: relative; z-index: 2;
+    opacity: 0; transform: scale(0.5); filter: blur(20px);
+    animation: dramaticReveal 1s 1.5s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  @keyframes dramaticReveal { to { opacity: 1; transform: scale(1); filter: blur(0); } }
+
+  /* Subtitle typewriter */
+  .subtitle-wrap { margin-top: 15px; height: 45px; overflow: hidden; position: relative; z-index: 2; }
+  .subtitle {
+    font-size: 30px; font-weight: 300; color: rgba(255,255,255,0.7);
+    width: 0; white-space: nowrap; overflow: hidden;
+    border-right: 2px solid rgba(167,139,250,0.6);
+    animation: type 2s 3s steps(38) forwards, blink 0.5s 3s step-end 6;
+  }
+  @keyframes type { to { width: 100%; } }
+  @keyframes blink { 50% { border-color: transparent; } }
+
+  /* Feature badges */
+  .features { display: flex; flex-direction: column; gap: 18px; margin-top: 60px; position: relative; z-index: 2; }
+  .feature {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 32px; border-radius: 16px;
+    background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2);
+    backdrop-filter: blur(10px);
+    opacity: 0; transform: translateX(60px);
+  }
+  .feature-icon { font-size: 32px; }
+  .feature-text { font-size: 28px; font-weight: 500; }
+  .feature:nth-child(1) { animation: featureIn 0.5s 4.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .feature:nth-child(2) { animation: featureIn 0.5s 4.8s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .feature:nth-child(3) { animation: featureIn 0.5s 5.1s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .feature:nth-child(4) { animation: featureIn 0.5s 5.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+  @keyframes featureIn { to { opacity: 1; transform: translateX(0); } }
+
+  /* Mock UI */
+  .mock-ui {
+    position: absolute; width: 700px; height: 400px; top: 55%; left: 50%;
+    transform: translate(-50%, 0); z-index: 1; opacity: 0;
+    animation: uiFadeIn 1s 7s forwards;
+  }
+  @keyframes uiFadeIn { to { opacity: 0.15; } }
+  .mock-ui .ui-bar { height: 40px; background: rgba(124,58,237,0.3); border-radius: 8px 8px 0 0; }
+  .mock-ui .ui-body { display: flex; height: calc(100% - 40px); gap: 10px; padding: 10px; }
+  .mock-ui .ui-sidebar { width: 150px; background: rgba(124,58,237,0.15); border-radius: 8px; }
+  .mock-ui .ui-main { flex: 1; background: rgba(124,58,237,0.1); border-radius: 8px; display: flex; flex-direction: column; gap: 8px; padding: 15px; }
+  .mock-ui .ui-row { height: 20px; background: rgba(124,58,237,0.2); border-radius: 4px; }
+  .mock-ui .ui-row:nth-child(2) { width: 70%; }
+  .mock-ui .ui-row:nth-child(3) { width: 85%; }
+  .mock-ui .ui-block { flex: 1; background: rgba(124,58,237,0.15); border-radius: 8px; margin-top: 10px; }
+
+  /* Built by badge */
+  .built-by {
+    position: absolute; bottom: 180px; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    opacity: 0; animation: glowUp 0.8s 9s forwards;
+  }
+  .built-label { font-size: 20px; letter-spacing: 5px; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+  .built-logo {
+    font-size: 48px; font-weight: 700; letter-spacing: 4px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 60px rgba(99,102,241,0.5);
+  }
+  .built-url { font-size: 24px; color: rgba(255,255,255,0.4); letter-spacing: 2px; margin-top: 5px; }
+  @keyframes glowUp { to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="bg-orb"></div>
+  <div class="bg-orb"></div>
+  <div class="label">CASE STUDY</div>
+  <div class="project-name">PureMotion.</div>
+  <div class="subtitle-wrap">
+    <div class="subtitle">AI-Powered Video Generation Platform</div>
+  </div>
+  <div class="features">
+    <div class="feature"><span class="feature-icon">🎬</span><span class="feature-text">Image to Video Generation</span></div>
+    <div class="feature"><span class="feature-icon">✨</span><span class="feature-text">Image Animation</span></div>
+    <div class="feature"><span class="feature-icon">🛡️</span><span class="feature-text">Content Moderation</span></div>
+    <div class="feature"><span class="feature-icon">🔒</span><span class="feature-text">Privacy Protection</span></div>
+  </div>
+  <div class="mock-ui">
+    <div class="ui-bar"></div>
+    <div class="ui-body">
+      <div class="ui-sidebar"></div>
+      <div class="ui-main">
+        <div class="ui-row"></div><div class="ui-row"></div><div class="ui-row"></div>
+        <div class="ui-block"></div>
+      </div>
+    </div>
+  </div>
+  <div class="built-by">
+    <div class="built-label">Built by</div>
+    <div class="built-logo">AUREVIAN</div>
+    <div class="built-url">aurevian.agency →</div>
+  </div>
+</div>
+</body>
+</html>

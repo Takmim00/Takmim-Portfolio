@@ -1,23 +1,21 @@
 import "../index.css";
 import "react-toastify/dist/ReactToastify.css";
 import { PortfolioProvider } from "../context/PortfolioContext";
-import FloatingParticles from "../component/FloatingParticles";
 
 export const metadata = {
   title: "A S M Maghferat Takmim | Frontend Developer",
   description:
-    "Frontend Developer specializing in React, Next.js, and modern UI/UX design. Delivering responsive, high-performance web applications.",
+    "Frontend Developer passionate about crafting modern, responsive, and interactive web applications.",
   icons: {
-    icon: "/assets/logo.png",
+    icon: "/assets/Takmim (2).jpg",
   },
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-theme="dark" className="dark scroll-smooth">
-      <body className="bg-black text-white antialiased min-h-screen relative selection:bg-amber-500 selection:text-black font-sans">
+      <body className="bg-[#070a13] text-white antialiased min-h-screen relative selection:bg-indigo-500 selection:text-white font-sans">
         <PortfolioProvider>
-          <FloatingParticles count={60} />
           <div className="relative z-10">{children}</div>
         </PortfolioProvider>
       </body>

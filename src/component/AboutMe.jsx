@@ -1,138 +1,173 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { Code2, Compass, Layers, CheckCircle2, User, Laptop } from "lucide-react";
 import { useRef } from "react";
-import { FiArrowDownRight } from "react-icons/fi";
 import { usePortfolio } from "../context/PortfolioContext";
 
-const img = "/assets/coding.jpg";
-
-
-const AboutMe = () => {
+export default function AboutMe() {
   const { portfolioData } = usePortfolio();
-  const about = portfolioData.about;
+  const about = portfolioData.about || {};
+
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, threshold: 0.2 });
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "center center"],
+  });
+
+  // Scroll scrub: Cards travel from offsets and dock into place with the scroll!
+  const leftX = useTransform(scrollYProgress, [0, 1], [-80, 0]);
+  const leftOpacity = useTransform(scrollYProgress, [0, 0.4, 1], [0, 0.6, 1]);
+
+  const rightX = useTransform(scrollYProgress, [0, 1], [80, 0]);
+  const rightOpacity = useTransform(scrollYProgress, [0, 0.4, 1], [0, 0.6, 1]);
+
+  const highlights = [
+    {
+      icon: Code2,
+      title: "Frontend Engineering",
+      desc: "Creating seamless, modern interfaces with React, Next.js, and Tailwind CSS with fluid animations.",
+      accent: "#818cf8",
+    },
+    {
+      icon: Layers,
+      title: "Full-Stack Development",
+      desc: "Building reliable backends and databases with Node.js, Express, MongoDB, and Firebase integration.",
+      accent: "#c084fc",
+    },
+    {
+      icon: Compass,
+      title: "UI/UX & Interactive Design",
+      desc: "Obsessed with clean aesthetics, intuitive user journeys, responsive layouts, and delightful micro-interactions.",
+      accent: "#38bdf8",
+    },
+  ];
+
   return (
-    <section className=" text-white py-16 overflow-hidden relative">
-      <div className="absolute inset-0 overflow-hidden opacity-10">
-        <div className="absolute top-20 left-10 w-40 h-40 rounded-full bg-orange-500 blur-3xl"></div>
-        <div className="absolute bottom-20 right-10 w-60 h-60 rounded-full bg-amber-400 blur-3xl"></div>
-      </div>
-      <div className="absolute left-0 top-0 text-orange-500/20 text-6xl font-mono hidden lg:block">
-        {"<about>"}
-      </div>
-      <div className="absolute right-0 bottom-20 text-orange-500/20 text-6xl font-mono hidden lg:block">
-        {"</about>"}
-      </div>
-      <div className="container mx-auto px-4" ref={ref}>
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
+    <section
+      id="about"
+      ref={ref}
+      className="py-28 relative overflow-hidden"
+    >
+      <div className="container mx-auto px-4 sm:px-6 md:px-8 relative z-10 max-w-6xl">
+        
+        {/* Section Header */}
+        <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-indigo-300 text-xs font-semibold uppercase tracking-wider shadow-sm">
+            <User className="w-3.5 h-3.5 text-indigo-400" />
+            About Me
+          </div>
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            Passionate Developer &{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-cyan-400">
+              Creative Problem Solver
+            </span>
+          </h2>
+          <div className="h-1 w-20 bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 rounded-full mx-auto mt-2" />
+        </div>
+
+        {/* Bento Grid with Scroll Scrub Docking (Shopify style) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          
+          {/* Left Column: Glides from Left and Docks into Place */}
           <motion.div
-            className="relative w-full max-w-md aspect-square"
-            initial={{ opacity: 0, x: -100 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            style={{ x: leftX, opacity: leftOpacity }}
+            className="lg:col-span-5 rounded-3xl bg-[#0b101e]/75 border border-white/10 p-6 backdrop-blur-2xl flex flex-col justify-between shadow-[0_20px_50px_rgba(0,0,0,0.6)] group hover:border-indigo-400/40 transition-colors duration-300"
           >
-            <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-400 animate-pulse-slow"></div>
-            <div className="absolute inset-2 rounded-2xl overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-amber-400 to-orange-600 opacity-80 animate-spin-slow"></div>
+            {/* Image Box */}
+            <div className="relative rounded-2xl overflow-hidden aspect-[16/11] w-full border border-white/10 mb-6 shadow-xl group-hover:scale-[1.01] transition-transform duration-500">
+              <img
+                src={about.image || "/assets/coding.jpg"}
+                alt="Workspace"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+              
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white">
+                <span className="px-3 py-1 rounded-full bg-black/70 border border-white/15 backdrop-blur-md flex items-center gap-1.5 font-medium">
+                  <Laptop className="w-3.5 h-3.5 text-indigo-400" />
+                  Web Developer
+                </span>
+                <span className="text-gray-300 text-xs">
+                  Chittagong, Bangladesh
+                </span>
+              </div>
             </div>
-            <div className="absolute inset-3 rounded-xl overflow-hidden bg-stone-900">
-              <div className="w-full h-full relative">
-                <img
-                  src={img || "/placeholder.svg"}
-                  alt="Developer workspace"
-                  className=" object-cover w-full h-full"
-                />
-                <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                  <div className="text-amber-400/80 font-mono text-sm p-4 overflow-hidden">
-                    {Array(10)
-                      .fill(0)
-                      .map((_, i) => (
-                        <div key={i} className="my-1 whitespace-nowrap">
-                          {`const passion = "coding" + "creativity";`}
-                        </div>
-                      ))}
-                  </div>
-                </div>
+
+            {/* Quick Strengths Badges */}
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                <span className="text-xs font-medium text-gray-200">Clean Code</span>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+                <span className="text-xs font-medium text-gray-200">100% Responsive</span>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                <span className="text-xs font-medium text-gray-200">Modern UX</span>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-indigo-400 flex-shrink-0" />
+                <span className="text-xs font-medium text-gray-200">Fast Learner</span>
               </div>
             </div>
           </motion.div>
+
+          {/* Right Column: Glides from Right and Docks into Place */}
           <motion.div
-            className="flex-1 space-y-8"
-            initial={{ opacity: 0, y: 50 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6 }}
+            style={{ x: rightX, opacity: rightOpacity }}
+            className="lg:col-span-7 flex flex-col justify-between space-y-7 rounded-3xl bg-[#0b101e]/75 border border-white/10 p-7 sm:p-9 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] hover:border-purple-400/40 transition-colors duration-300"
           >
-            <div className="relative">
-              <motion.h2
-                className="text-6xl md:text-7xl font-extrabold tracking-tight"
-                initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: 1 } : {}}
-                transition={{ duration: 0.8, delay: 0.3 }}
-              >
-                <span className="block">ABOUT</span>
-                <div className="flex items-center gap-4">
-                  <span>ME</span>
-                  <motion.div
-                    initial={{ scale: 0, rotate: -45 }}
-                    animate={isInView ? { scale: 1, rotate: 0 } : {}}
-                    transition={{ duration: 0.5, delay: 0.7, type: "spring" }}
-                  >
-                    <FiArrowDownRight className="text-5xl text-orange-500" />
-                  </motion.div>
-                </div>
-              </motion.h2>
-              <motion.div
-                className="h-1 w-0 bg-gradient-to-r from-amber-400 to-orange-600 mt-4"
-                initial={{ width: 0 }}
-                animate={isInView ? { width: "40%" } : {}}
-                transition={{ duration: 0.8, delay: 0.5 }}
-              />
+            {/* Story Header & Bio */}
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-300 uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
+                <span>My Philosophy</span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
+                Turning ideas into interactive, functional, and visually compelling web applications.
+              </h3>
+              <p className="text-gray-300 text-base md:text-lg leading-relaxed font-normal pt-1">
+                {about.description ||
+                  "I'm a junior web developer passionate about building beautiful and functional websites. I specialize in full-stack development and have experience with HTML, CSS, Tailwind CSS, JavaScript, React JS, Node JS, Express JS, MongoDB, and GitHub. I love solving problems and learning new skills. Currently, I'm eager to collaborate and grow in the web development field."}
+              </p>
             </div>
-            <motion.p
-              className="text-gray-300 text-lg leading-relaxed"
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.8, delay: 0.6 }}
-            >
-              {about.description}
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 1.5 }}
-              className="pt-4"
-            >
-              <a
-                href="#contact"
-                className="group relative inline-flex items-center justify-center px-8 py-3 overflow-hidden font-medium transition-all bg-transparent rounded-full border-2 border-amber-400 text-amber-400 hover:text-white"
-              >
-                <span className="absolute inset-0 h-full w-full scale-0 rounded-full bg-gradient-to-r from-amber-400 to-orange-600 transition-all duration-300 ease-out group-hover:scale-100 group-hover:opacity-90"></span>
-                <span className="relative flex items-center gap-2">
-                  Let's Connect
-                  <svg
-                    className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
+
+            {/* Core Capability Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-4 border-t border-white/10">
+              {highlights.map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 hover:border-indigo-400/30 transition-all duration-300 space-y-2.5 group"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                    ></path>
-                  </svg>
-                </span>
-              </a>
-            </motion.div>
+                    <div
+                      className="w-10 h-10 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg"
+                      style={{
+                        backgroundColor: `${item.accent}15`,
+                        color: item.accent,
+                        border: `1px solid ${item.accent}35`,
+                      }}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h4 className="text-sm font-semibold text-white">
+                      {item.title}
+                    </h4>
+                    <p className="text-xs text-gray-400 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
           </motion.div>
+
         </div>
       </div>
     </section>
   );
-};
-
-export default AboutMe;
+}
