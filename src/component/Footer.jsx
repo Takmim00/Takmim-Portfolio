@@ -1,66 +1,78 @@
 "use client";
 
+import { ArrowUp } from "lucide-react";
+import {
+  FaDiscord,
+  FaFacebook,
+  FaGithub,
+  FaInstagram,
+  FaLinkedin,
+  FaXTwitter,
+} from "react-icons/fa6";
 import { usePortfolio } from "../context/PortfolioContext";
-import { FaDiscord, FaFacebook, FaGithub, FaInstagram, FaLinkedin, FaXTwitter } from "react-icons/fa6";
 
 export default function Footer() {
   const { portfolioData } = usePortfolio();
   const footer = portfolioData?.footer || {};
   const social = portfolioData?.social || {};
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <footer className="relative py-12 px-4 sm:px-6 md:px-8 border-t border-white/10 bg-[#070a13]/90 backdrop-blur-2xl text-center">
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-        
-        {/* Brand */}
-        <div className="flex flex-col md:items-start items-center space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-base tracking-wide text-white">
-              Takmim
+    <footer className="relative border-t border-hairline bg-canvas/85 backdrop-blur-xl overflow-hidden">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-12 sm:py-16 relative z-10 space-y-10">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink">
+              A S M Maghferat Takmim<span className="text-ice">.</span>
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span className="text-xs text-gray-400">
-              Frontend Developer
-            </span>
+            <p className="font-mono text-xs text-ink-muted">
+              FULL-STACK WEB, MOBILE &amp; AI DEVELOPER · CHITTAGONG, BD
+            </p>
           </div>
-          <p className="text-xs text-gray-500">
-            Chittagong, Bangladesh
-          </p>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="px-4 py-2 rounded-full ice-card text-xs font-mono text-ink-secondary hover:text-ice inline-flex items-center gap-2 transition-colors"
+          >
+            <span>TOP</span>
+            <ArrowUp className="w-3.5 h-3.5 text-ice" />
+          </button>
         </div>
 
-        {/* Social Links */}
-        <div className="flex items-center gap-3">
-          {[
-            { icon: FaLinkedin, href: social.linkedin, label: "LinkedIn" },
-            { icon: FaGithub, href: social.github, label: "GitHub" },
-            { icon: FaXTwitter, href: social.twitter, label: "X" },
-            { icon: FaInstagram, href: social.instagram, label: "Instagram" },
-            { icon: FaDiscord, href: social.discord, label: "Discord" },
-            { icon: FaFacebook, href: social.facebook, label: "Facebook" },
-          ].filter(i => i.href).map(({ icon: Icon, href, label }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-9 h-9 rounded-full bg-white/[0.04] border border-white/10 hover:border-indigo-400 text-gray-400 hover:text-white flex items-center justify-center transition-all duration-200 hover:scale-110"
-              aria-label={label}
-            >
-              <Icon className="w-3.5 h-3.5" />
-            </a>
-          ))}
-        </div>
-
-        {/* Copyright */}
-        <div className="flex flex-col md:items-end items-center space-y-1 text-xs text-gray-400">
+        <div className="pt-6 border-t border-hairline flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-ink-muted">
           <p>
-            {footer.copyright || `© ${new Date().getFullYear()} A S M Maghferat Takmim. All rights reserved.`}
+            {footer.copyright ||
+              `© ${new Date().getFullYear()} A S M Maghferat Takmim. All rights reserved.`}
           </p>
-          <p className="text-[11px] text-gray-500">
-            Crafted with React, Next.js & Three.js
-          </p>
-        </div>
 
+          <div className="flex items-center gap-2">
+            {[
+              { icon: FaLinkedin, href: social.linkedin, label: "LinkedIn" },
+              { icon: FaGithub, href: social.github, label: "GitHub" },
+              { icon: FaXTwitter, href: social.twitter, label: "X" },
+              { icon: FaInstagram, href: social.instagram, label: "Instagram" },
+              { icon: FaDiscord, href: social.discord, label: "Discord" },
+              { icon: FaFacebook, href: social.facebook, label: "Facebook" },
+            ]
+              .filter((i) => i.href)
+              .map(({ icon: Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="w-8 h-8 rounded-full ice-card text-ink-secondary hover:text-ice flex items-center justify-center transition-colors"
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </a>
+              ))}
+          </div>
+        </div>
       </div>
     </footer>
   );

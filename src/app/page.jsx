@@ -6,40 +6,28 @@ import Project from "../component/Project";
 import Contact from "../component/Contact";
 import Footer from "../component/Footer";
 import ScrollProgress from "../component/ScrollProgress";
-import SpotlightBackground from "../component/SpotlightBackground";
-import Clean3DFloatingUniverse from "../component/Clean3DFloatingUniverse";
+import BackgroundStageLoader from "../component/BackgroundStageLoader";
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-screen bg-[#070a13] text-white selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
-      {/* Friendly, Highly Aesthetic 3D Ambient Universe */}
-      <Clean3DFloatingUniverse />
-      
-      {/* Soft Radial Ambient Lighting & Spotlight */}
-      <SpotlightBackground />
-      
-      {/* Scroll Progress Bar & Floating Back to Top */}
+    <div className="flex flex-col min-h-screen bg-canvas text-ink relative overflow-x-hidden">
+      {/* Deferred Non-Blocking 3D Ice Architecture + Corner Rive Ambient Background */}
+      <BackgroundStageLoader />
+
+      {/* Hairline Ice Scroll Progress */}
       <ScrollProgress />
-      
-      {/* Clean Floating Capsule Navigation */}
+
+      {/* Clean Floating Frosted-Ice Navbar */}
       <Navbar />
 
-      <main className="relative z-10">
+      <main className="relative z-10 flex-grow">
         <div id="banner">
           <Banner />
         </div>
-        <div id="about">
-          <AboutMe />
-        </div>
-        <div id="skill">
-          <Skill />
-        </div>
-        <div id="project">
-          <Project />
-        </div>
-        <div id="contact">
-          <Contact />
-        </div>
+        <AboutMe />
+        <Skill />
+        <Project />
+        <Contact />
       </main>
 
       <div className="relative z-10">

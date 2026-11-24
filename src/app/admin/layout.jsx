@@ -1,3 +1,4 @@
+import "react-toastify/dist/ReactToastify.css";
 import AdminLayout from "../../component/admin/AdminLayout";
 
 export const metadata = {

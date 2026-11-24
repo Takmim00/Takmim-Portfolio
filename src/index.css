@@ -2,56 +2,107 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom animations */
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
+:root,
+html.dark {
+  /* Cool Arctic Obsidian & Frosted Ice Studio (Default) */
+  --bg-canvas: #06090E;
+  --bg-surface: rgba(13, 18, 26, 0.72);
+  --bg-elevated: rgba(20, 28, 40, 0.82);
+  --text-primary: #F2F7FC;
+  --text-secondary: #94A6B8;
+  --text-muted: #5A6B7E;
+  --border-subtle: rgba(186, 220, 250, 0.09);
+  --border-strong: rgba(147, 210, 255, 0.26);
+  --ice-primary: #7DD3FC;
+  --ice-bright: #E0F2FE;
+  --ice-soft: rgba(125, 211, 252, 0.1);
+  --ice-mint: #5EEAD4;
+  --grid-line: rgba(186, 220, 250, 0.03);
+  --shadow-glass: inset 0 1px 0 rgba(224, 242, 254, 0.1), 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+  --shadow-ice: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 28px -6px rgba(125, 211, 252, 0.28);
+}
+
+html.light {
+  /* Cool Glacial Daylight Frost */
+  --bg-canvas: #F1F6FA;
+  --bg-surface: rgba(255, 255, 255, 0.82);
+  --bg-elevated: rgba(235, 243, 250, 0.92);
+  --text-primary: #0A1018;
+  --text-secondary: #465668;
+  --text-muted: #728396;
+  --border-subtle: rgba(15, 28, 46, 0.09);
+  --border-strong: rgba(2, 132, 199, 0.28);
+  --ice-primary: #0284C7;
+  --ice-bright: #0369A1;
+  --ice-soft: rgba(2, 132, 199, 0.09);
+  --ice-mint: #0D9488;
+  --grid-line: rgba(15, 28, 46, 0.04);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 34px -10px rgba(15, 28, 46, 0.08);
+  --shadow-ice: 0 8px 24px -6px rgba(2, 132, 199, 0.22);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  to {
-    transform: rotate(360deg);
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 0.3;
-  }
+/* Crisp Architectural Ice Grid */
+.ice-grid-mask {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 25%, #000 35%, transparent 100%);
 }
 
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-25%);
-  }
+/* Specular Frosted Glass Surface */
+.ice-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.animate-spin-slow {
-  animation: spin 8s linear infinite;
+.ice-card:hover {
+  border-color: var(--border-strong);
 }
 
-.animate-pulse-slow {
-  animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+/* Cool Metallic Ice Text Sheen */
+.ice-gradient-text {
+  background: linear-gradient(135deg, #FFFFFF 0%, #BAE6FD 48%, #7DD3FC 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.animate-bounce-slow {
-  animation: bounce 2s infinite;
+html.light .ice-gradient-text {
+  background: linear-gradient(135deg, #0A1018 0%, #0369A1 55%, #0284C7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-@keyframes float {
-  0% {
-    transform: translate(0, 0);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  50% {
-    transform: translate(100px, 50px);
-  }
-  100% {
-    transform: translate(-100px, -50px);
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

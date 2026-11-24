@@ -1,11 +1,14 @@
 "use client";
 
-import { Download, Menu, X, ArrowUpRight } from "lucide-react";
+import { Download, Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePortfolio } from "../context/PortfolioContext";
+import { useStudioTheme } from "../context/ThemeContext";
+import { SlideSwapText } from "./KineticText";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -15,7 +18,8 @@ export default function Navbar() {
   const router = useRouter();
 
   const { portfolioData } = usePortfolio();
-  const personal = portfolioData.personal || {};
+  const { theme, toggleTheme } = useStudioTheme();
+  const personal = portfolioData?.personal || {};
   const resume = personal.resume || "/assets/My_Resume.pdf";
 
   const navLinks = [
@@ -28,13 +32,13 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 24);
       const sections = ["banner", "about", "skill", "project", "contact"];
       const current = sections.find((section) => {
         const el = document.getElementById(section);
         if (!el) return false;
         const rect = el.getBoundingClientRect();
-        return rect.top <= 140 && rect.bottom >= 140;
+        return rect.top <= 160 && rect.bottom >= 160;
       });
       if (current) {
         setActiveSection(current);
@@ -53,7 +57,7 @@ export default function Navbar() {
     const el = document.getElementById(sectionId);
     if (el) {
       window.scrollTo({
-        top: el.offsetTop - 75,
+        top: el.offsetTop - 84,
         behavior: "smooth",
       });
     }
@@ -61,15 +65,13 @@ export default function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-4 sm:px-6 md:px-8 py-4">
+    <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 md:px-8 pt-4 pointer-events-none">
       <div
-        className={`max-w-5xl mx-auto rounded-full transition-all duration-500 px-4 sm:px-6 py-2.5 flex items-center justify-between border ${
-          isScrolled
-            ? "bg-[#0b101e]/80 border-white/10 backdrop-blur-2xl shadow-[0_12px_35px_rgba(0,0,0,0.6)]"
-            : "bg-white/[0.03] border-white/10 backdrop-blur-xl"
+        className={`pointer-events-auto max-w-5xl mx-auto rounded-full transition-all duration-300 px-4 sm:px-5 py-2.5 flex items-center justify-between ice-card ${
+          isScrolled ? "border-strong" : "border-hairline"
         }`}
       >
-        {/* User Brand: Real Photo Avatar + Name */}
+        {/* Brand Identity */}
         <Link
           href="/"
           onClick={(e) => {
@@ -78,40 +80,43 @@ export default function Navbar() {
               scrollToSection("banner");
             }
           }}
-          className="flex items-center gap-3 group"
+          className="flex items-center gap-2.5 group"
         >
-          <div className="relative w-9 h-9 rounded-full overflow-hidden border border-indigo-400/50 p-0.5 shadow-[0_0_15px_rgba(99,102,241,0.35)] group-hover:scale-105 transition-transform duration-300">
-            <img
-              src="/assets/Takmim (2).jpg"
+          <div className="relative w-8 h-8 rounded-full overflow-hidden border border-strong bg-surface-elevated">
+            <Image
+              src={personal.profileImage || "/assets/Takmim (2).jpg"}
               alt="Takmim"
-              className="w-full h-full object-cover rounded-full"
+              width={32}
+              height={32}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="font-bold text-sm sm:text-base tracking-wide text-white group-hover:text-indigo-300 transition-colors">
-              Takmim
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
-          </div>
+          <span className="font-display font-bold text-sm sm:text-base tracking-tight text-ink">
+            Takmim<span className="text-ice">.</span>
+          </span>
         </Link>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1 bg-white/[0.03] border border-white/5 rounded-full px-2 py-1 backdrop-blur-xl">
+        {/* Clean 5-Section Navigation */}
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden md:flex items-center gap-1 px-1.5 py-1 rounded-full bg-surface-elevated/60 border border-hairline"
+        >
           {navLinks.map((item) => {
-            const isActive = activeSection === item.id;
+            const isActive = activeSection === item.id && pathname === "/";
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => scrollToSection(item.id)}
-                className={`relative px-4 py-1.5 text-xs sm:text-sm font-medium tracking-wide transition-colors duration-200 rounded-full ${
-                  isActive ? "text-white font-semibold" : "text-gray-400 hover:text-white"
+                className={`relative px-4 py-1.5 text-xs font-medium rounded-full transition-colors duration-200 ${
+                  isActive ? "text-ink font-semibold" : "text-ink-secondary hover:text-ink"
                 }`}
               >
                 {isActive && (
-                  <motion.div
-                    layoutId="activeNavPill"
-                    className="absolute inset-0 bg-gradient-to-r from-indigo-500/25 via-purple-500/25 to-cyan-500/25 rounded-full border border-indigo-400/40 shadow-[0_0_15px_rgba(99,102,241,0.25)]"
-                    transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                  <motion.span
+                    layoutId="iceNavActive"
+                    className="absolute inset-0 rounded-full bg-ice-soft border border-strong"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
@@ -120,65 +125,81 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Resume Button & Mobile Toggle */}
-        <div className="flex items-center gap-3">
+        {/* Right Controls */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle Cool Dark or Frost Light Theme"
+            className="w-9 h-9 rounded-full bg-surface-elevated/70 border border-hairline hover:border-strong text-ink-secondary hover:text-ink flex items-center justify-center transition-colors"
+          >
+            {theme === "dark" ? (
+              <Sun className="w-4 h-4 text-ice" />
+            ) : (
+              <Moon className="w-4 h-4 text-ink-secondary" />
+            )}
+          </button>
+
           {resume && (
             <a
               href={resume}
               download="Takmim_Resume.pdf"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all duration-300 hover:scale-[1.03]"
+              className="group hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-ink text-canvas hover:opacity-95 transition-all"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Resume</span>
+              <SlideSwapText>Resume</SlideSwapText>
             </a>
           )}
 
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-full bg-white/[0.04] border border-white/10 text-gray-300 hover:text-white"
-            aria-label="Toggle navigation"
+            className="md:hidden w-9 h-9 rounded-full bg-surface-elevated border border-hairline text-ink flex items-center justify-center"
+            aria-label="Toggle Menu"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Menu */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="md:hidden mt-3 max-w-5xl mx-auto rounded-3xl bg-[#0b101e]/95 border border-white/15 backdrop-blur-2xl p-6 shadow-2xl space-y-4"
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2 }}
+            className="pointer-events-auto md:hidden mt-2.5 max-w-5xl mx-auto rounded-3xl ice-card p-5 space-y-3"
           >
-            <div className="flex flex-col space-y-2">
+            <div className="flex flex-col space-y-1">
               {navLinks.map((item) => (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => scrollToSection(item.id)}
                   className={`text-left py-2.5 px-4 rounded-xl text-sm font-medium transition-colors flex items-center justify-between ${
                     activeSection === item.id
-                      ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-semibold"
-                      : "text-gray-300 hover:text-white hover:bg-white/[0.03]"
+                      ? "bg-ice-soft text-ice border border-strong font-semibold"
+                      : "text-ink-secondary hover:text-ink hover:bg-surface-elevated/50"
                   }`}
                 >
                   <span>{item.label}</span>
                   {activeSection === item.id && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-ice" />
                   )}
                 </button>
               ))}
             </div>
 
             {resume && (
-              <div className="pt-2 border-t border-white/10">
+              <div className="pt-2 border-t border-hairline">
                 <a
                   href={resume}
                   download="Takmim_Resume.pdf"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 to-purple-600 shadow-lg"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-semibold bg-ink text-canvas"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-3.5 h-3.5" />
                   <span>Download Resume</span>
                 </a>
               </div>
