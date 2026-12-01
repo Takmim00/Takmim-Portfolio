@@ -78,7 +78,7 @@ export default function Contact() {
     if (!validateForm()) return;
     setIsSubmitting(true);
     try {
-      const serviceId = "service_gljyu9l";
+      const serviceId = "service_e9iqelg";
       const templateId = "template_ecf26bv";
       const publicKey = "_FMPfnej307GndFRC";
 
@@ -123,7 +123,6 @@ export default function Contact() {
               _subject: `[Portfolio Inquiry] ${formData.subject}`,
               message: formData.message,
               _replyto: formData.email,
-              _template: "box",
             }),
           }
         );
