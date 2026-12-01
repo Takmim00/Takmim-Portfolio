@@ -1,257 +1,262 @@
-import { Download, Menu, X } from "lucide-react"
-import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
-import logo from "../assets/logo.png"
-import resume from "../assets/My_Resume.pdf"
-const cn = (...classes) => classes.filter(Boolean).join(" ")
+"use client";
+
+import { Download, Menu, Moon, Sun, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { usePortfolio } from "../context/PortfolioContext";
+import { useStudioTheme } from "../context/ThemeContext";
+import { SlideSwapText } from "./KineticText";
 
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [activeSection, setActiveSection] = useState("banner")
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  // Handle scroll effects and section highlighting
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("banner");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const { scrollY } = useScroll();
+  const smoothScrollY = useSpring(scrollY, {
+    stiffness: 110,
+    damping: 26,
+    mass: 0.45,
+  });
+  const navMaxWidth = useTransform(smoothScrollY, [40, 420], [1380, 860]);
+  const navPaddingY = useTransform(smoothScrollY, [40, 420], [10, 7]);
+  const subtitleOpacity = useTransform(smoothScrollY, [40, 220], [1, 0]);
+  const subtitleHeight = useTransform(smoothScrollY, [40, 240], [13, 0]);
+
+  const { portfolioData } = usePortfolio();
+  const { theme, toggleTheme } = useStudioTheme();
+  const personal = portfolioData?.personal || {};
+  const resume = personal.resume || "/assets/My_Resume.pdf";
+  const logoSrc = personal.logo || "/logo.png";
+
+  const navLinks = [
+    { id: "banner", label: "Home" },
+    { id: "about", label: "About" },
+    { id: "skill", label: "Skills" },
+    { id: "project", label: "Projects" },
+    { id: "contact", label: "Contact" },
+  ];
+
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-      const sections = ["banner", "about", "skill", "project", "contact"]
-      const currentSection = sections.find((section) => {
-        const element = document.getElementById(section)
-        if (!element) return false
-        const rect = element.getBoundingClientRect()
-        return rect.top <= 100 && rect.bottom >= 100
-      })
-      if (currentSection) {
-        setActiveSection(currentSection)
-      }
-    }
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
-  // Close mobile menu on resize to desktop
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setMobileMenuOpen(false)
-        document.body.style.overflow = "" // unlock scroll
-      }
-    }
-    window.addEventListener("resize", handleResize)
-    return () => window.removeEventListener("resize", handleResize)
-  }, [])
-  // Lock scroll when mobile menu is open
-  useEffect(() => {
-    document.body.style.overflow = mobileMenuOpen ? "hidden" : ""
-  }, [mobileMenuOpen])
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        setIsScrolled((prev) => (prev !== (y > 24) ? y > 24 : prev));
+        const sections = ["banner", "about", "skill", "project", "contact"];
+        const current = sections.find((section) => {
+          const el = document.getElementById(section);
+          if (!el) return false;
+          const rect = el.getBoundingClientRect();
+          return rect.top <= 180 && rect.bottom >= 180;
+        });
+        if (current) {
+          setActiveSection((prev) => (prev !== current ? current : prev));
+        }
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId)
-    if (element) {
-      window.scrollTo({
-        top: element.offsetTop - 80,
-        behavior: "smooth",
-      })
+    if (pathname !== "/") {
+      router.push(`/#${sectionId}`);
+      setMobileMenuOpen(false);
+      return;
     }
-    setMobileMenuOpen(false)
-  }
+    const el = document.getElementById(sectionId);
+    if (el) {
+      if (window.__lenis) {
+        window.__lenis.scrollTo(el, { offset: -76, duration: 1.2 });
+      } else {
+        window.scrollTo({
+          top: el.offsetTop - 76,
+          behavior: "smooth",
+        });
+      }
+    }
+    setMobileMenuOpen(false);
+  };
 
   return (
-    <nav
-      className={cn(
-        "fixed top-0 left-0 w-full z-50 transition-all duration-300 backdrop-blur-md",
-        isScrolled ? "bg-black/40 py-3 shadow-lg" : "bg-transparent py-5",
-      )}
-    >
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <Link
-            to="/"
-            className="flex items-center"
-            onClick={(e) => {
-              e.preventDefault()
-              scrollToSection("banner")
-            }}
-          >
-            <Link to="/" className="relative h-14 w-14 md:h-16 md:w-16 overflow-hidden">
-              <img src={logo || "/placeholder.svg"} alt="Portfolio Logo" className="object-contain h-full w-full" />
-            </Link>
-          </Link>
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            <NavLinks activeSection={activeSection} scrollToSection={scrollToSection} />
+    <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 md:px-8 pt-4 pointer-events-none">
+      <motion.div
+        style={{
+          maxWidth: navMaxWidth,
+          paddingTop: navPaddingY,
+          paddingBottom: navPaddingY,
+        }}
+        className={`pointer-events-auto w-full mx-auto rounded-full transition-colors duration-300 px-3.5 sm:px-5 flex items-center justify-between atelier-card will-change-[max-width] ${
+          isScrolled ? "border-strong" : "border-hairline"
+        }`}
+      >
+        {/* Brand Identity */}
+        <Link
+          href="/"
+          onClick={(e) => {
+            if (pathname === "/") {
+              e.preventDefault();
+              scrollToSection("banner");
+            }
+          }}
+          className="flex items-center gap-2.5 group"
+        >
+          <div className="relative w-9 h-9 rounded-full overflow-hidden border border-strong/60 bg-canvas/80 flex items-center justify-center p-1">
+            <Image
+              src={logoSrc}
+              alt="MT Logo"
+              width={32}
+              height={32}
+              priority
+              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+            />
           </div>
-          {/* Resume Button (Desktop) */}
-          <div className="hidden md:block">
+          <div className="flex flex-col leading-none">
+            <span className="font-display font-bold text-sm sm:text-[15px] tracking-tight text-ink">
+              Takmim<span className="text-gold">.</span>
+            </span>
+            <motion.span
+              style={{ opacity: subtitleOpacity, height: subtitleHeight }}
+              className="font-mono text-[9px] tracking-[0.22em] uppercase text-ink-muted hidden sm:block overflow-hidden mt-0.5"
+            >
+              CREATIVE DEV
+            </motion.span>
+          </div>
+        </Link>
+
+        {/* Primary 5-Section Navigation */}
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden md:flex items-center gap-1 px-1.5 py-1 rounded-full bg-surface-elevated/60 border border-hairline"
+        >
+          {navLinks.map((item) => {
+            const isActive = activeSection === item.id && pathname === "/";
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className={`relative px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors duration-200 ${
+                  isActive
+                    ? "text-ink font-semibold"
+                    : "text-ink-secondary hover:text-ink"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="atelierNavActive"
+                    className="absolute inset-0 rounded-full bg-gold-soft border border-strong"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Right Controls */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle Dark or Light Theme"
+            className="w-9 h-9 rounded-full bg-surface-elevated/70 border border-hairline hover:border-strong text-ink-secondary hover:text-ink flex items-center justify-center transition-colors"
+          >
+            {theme === "dark" ? (
+              <Sun className="w-4 h-4 text-gold" />
+            ) : (
+              <Moon className="w-4 h-4 text-ink-secondary" />
+            )}
+          </button>
+
+          {resume && (
             <a
               href={resume}
-              download="My_Resume"
-              className="group relative inline-flex items-center justify-center overflow-hidden rounded-full border-2 border-orange-500 px-6 py-3 font-medium text-orange-500 shadow-md transition duration-300 ease-out"
+              download="Takmim_Resume.pdf"
+              data-cursor="CV"
+              className="group hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-lime text-[#08100D] shadow-gold hover:brightness-105 transition-all"
             >
-              <span className="ease absolute inset-0 flex h-full w-full -translate-y-full items-center justify-center bg-orange-500 text-white duration-300 group-hover:translate-y-0">
-                <Download className="mr-2 h-5 w-5" />
-                Download Resume
-              </span>
-              <span className="ease absolute inset-0 flex h-full w-full translate-y-0 items-center justify-center text-orange-500 duration-300 group-hover:translate-y-full">
-                <Download className="mr-2 h-5 w-5" />
-                Download Resume
-              </span>
-              <span className="invisible relative">Download Resume</span>
+              <Download className="w-3.5 h-3.5" />
+              <SlideSwapText>Resume</SlideSwapText>
             </a>
-          </div>
-          {/* Mobile Menu Button */}
+          )}
+
           <button
-            className="md:hidden text-white bg-orange-500 hover:bg-orange-600 p-2 rounded-full transition-colors"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden w-9 h-9 rounded-full bg-surface-elevated border border-hairline text-ink flex items-center justify-center"
+            aria-label="Toggle Menu"
           >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {mobileMenuOpen ? (
+              <X className="w-4 h-4" />
+            ) : (
+              <Menu className="w-4 h-4" />
+            )}
           </button>
         </div>
-      </div>
+      </motion.div>
+
       {/* Mobile Menu */}
-      <div
-        className={cn(
-          "fixed inset-0 z-40 bg-black/80 backdrop-blur-3xl transform transition-transform duration-300 ease-in-out",
-          mobileMenuOpen ? "translate-x-0" : "translate-x-full",
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.22 }}
+            className="pointer-events-auto md:hidden mt-2.5 max-w-5xl mx-auto rounded-3xl atelier-card p-5 space-y-3"
+          >
+            <div className="flex flex-col space-y-1">
+              {navLinks.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToSection(item.id)}
+                  className={`text-left py-2.5 px-4 rounded-xl text-sm font-medium transition-colors flex items-center justify-between ${
+                    activeSection === item.id
+                      ? "bg-gold-soft text-gold border border-strong font-semibold"
+                      : "text-ink-secondary hover:text-ink hover:bg-surface-elevated/50"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {activeSection === item.id && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-gold" />
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {resume && (
+              <div className="pt-2 border-t border-hairline">
+                <a
+                  href={resume}
+                  download="Takmim_Resume.pdf"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-semibold bg-lime text-[#08100D]"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Resume</span>
+                </a>
+              </div>
+            )}
+          </motion.div>
         )}
-      >
-        {/* Close button inside the overlay */}
-        <button
-          className="absolute top-5 right-5 text-white bg-orange-500 hover:bg-orange-600 p-2 rounded-full transition-colors z-50"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <X className="h-6 w-6" />
-        </button>
-        <div className="flex flex-col h-full pt-24 px-8 relative z-10  ">
-          <div className="absolute inset-0 bg-gradient-to-b from-orange-500/10  to-black/30 pointer-events-none"></div>
-          <div className="flex flex-col space-y-2 relative bg-black/50  backdrop-blur-2xl">
-            <MobileNavLinks activeSection={activeSection} scrollToSection={scrollToSection} />
-          </div>
-          <div className="mt-8 relative">
-            <a
-              href={resume}
-              download="My_Resume"
-              className="flex items-center space-x-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg transition-colors w-full justify-center"
-            >
-              <Download className="h-5 w-5" />
-              <span>Download Resume</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </nav>
-  )
-}
-
-function NavLinks({ activeSection, scrollToSection }) {
-  return (
-    <>
-      <NavLink
-        to="/"
-        sectionId="banner"
-        label="Home"
-        isActive={activeSection === "banner"}
-        scrollToSection={scrollToSection}
-      />
-      <NavLink
-        sectionId="about"
-        label="About Me"
-        isActive={activeSection === "about"}
-        scrollToSection={scrollToSection}
-      />
-      <NavLink
-        sectionId="skill"
-        label="Skills"
-        isActive={activeSection === "skill"}
-        scrollToSection={scrollToSection}
-      />
-      <NavLink
-        sectionId="project"
-        label="Projects"
-        isActive={activeSection === "project"}
-        scrollToSection={scrollToSection}
-      />
-      <NavLink
-        sectionId="contact"
-        label="Contact"
-        isActive={activeSection === "contact"}
-        scrollToSection={scrollToSection}
-      />
-    </>
-  )
-}
-
-function MobileNavLinks({ activeSection, scrollToSection }) {
-  return (
-    <>
-      <MobileNavLink
-        sectionId="banner"
-        label="Home"
-        isActive={activeSection === "banner"}
-        scrollToSection={scrollToSection}
-      />
-      <MobileNavLink
-        sectionId="about"
-        label="About Me"
-        isActive={activeSection === "about"}
-        scrollToSection={scrollToSection}
-      />
-      <MobileNavLink
-        sectionId="skill"
-        label="Skills"
-        isActive={activeSection === "skill"}
-        scrollToSection={scrollToSection}
-      />
-      <MobileNavLink
-        sectionId="project"
-        label="Projects"
-        isActive={activeSection === "project"}
-        scrollToSection={scrollToSection}
-      />
-      <MobileNavLink
-        sectionId="contact"
-        label="Contact"
-        isActive={activeSection === "contact"}
-        scrollToSection={scrollToSection}
-      />
-    </>
-  )
-}
-
-function NavLink({ sectionId, label, isActive, scrollToSection }) {
-  const cn = (...classes) => classes.filter(Boolean).join(" ")
-  return (
-    <a
-      href={`#${sectionId}`}
-      className={cn(
-        "relative text-white font-medium text-lg transition-colors duration-300",
-        "after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-orange-500 after:transition-all after:duration-300",
-        isActive ? "text-orange-500 after:w-full" : "hover:text-orange-500 after:w-0 hover:after:w-full",
-      )}
-      onClick={(e) => {
-        e.preventDefault()
-        scrollToSection(sectionId)
-      }}
-    >
-      {label}
-    </a>
-  )
-}
-
-function MobileNavLink({ sectionId, label, isActive, scrollToSection }) {
-  return (
-    <a
-      href={`#${sectionId}`}
-      className={cn(
-        "text-xl font-medium backdrop-blur-xl py-2 px-4 rounded-lg transition-all duration-200",
-        isActive
-          ? "bg-orange-500/20 text-orange-500 border-l-4 border-orange-500"
-          : "text-white hover:text-orange-500 hover:bg-white/5 border-l-4 border-transparent",
-      )}
-      onClick={(e) => {
-        e.preventDefault()
-        scrollToSection(sectionId)
-      }}
-    >
-      {label}
-    </a>
-  )
+      </AnimatePresence>
+    </header>
+  );
 }

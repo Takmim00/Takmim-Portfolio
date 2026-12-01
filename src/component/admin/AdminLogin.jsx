@@ -1,6 +1,8 @@
+"use client";
+
 import { Lock, Mail } from 'lucide-react';
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -8,19 +10,20 @@ const AdminLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleLogin = (e) => {
     e.preventDefault();
     setIsLoading(true);
 
-
     setTimeout(() => {
       if (email === "takmim096@portfolio.com" && password === "takmim@2039") {
-        localStorage.setItem("admin_authenticated", "true");
+        if (typeof window !== "undefined") {
+          localStorage.setItem("admin_authenticated", "true");
+        }
         toast.success("Login successful!");
         setTimeout(() => {
-          navigate("/admin");
+          router.push("/admin");
         }, 500);
       } else {
         toast.error("Invalid email or password");

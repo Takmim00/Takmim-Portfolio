@@ -1,419 +1,431 @@
-import { motion, useAnimation, useInView } from "framer-motion";
-import { Download, Github, Instagram, Linkedin } from 'lucide-react';
+"use client";
+
 import { useEffect, useRef, useState } from "react";
-import { FaDiscord } from "react-icons/fa";
+import Image from "next/image";
+import { motion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Download,
+  Sparkles,
+  Terminal,
+} from "lucide-react";
+import {
+  FaDiscord,
+  FaFacebook,
+  FaGithub,
+  FaInstagram,
+  FaLinkedin,
+  FaXTwitter,
+} from "react-icons/fa6";
 import { usePortfolio } from "../context/PortfolioContext";
-import img from "../assets/Takmim (2).jpg";
+import { GlyphScrambleText, SlideSwapText } from "./KineticText";
 
-// TypewriterEffect Component
-const TypewriterEffect = ({ words = ["Frontend Developer"], speed = 100 }) => {
-  const [currentWordIndex, setCurrentWordIndex] = useState(0);
-  const [currentText, setCurrentText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [typingSpeed, setTypingSpeed] = useState(speed);
+gsap.registerPlugin(ScrollTrigger);
 
-  useEffect(() => {
-    const word = words[currentWordIndex];
+const MARQUEE_ITEMS = [
+  "FULL-STACK ARCHITECTURE",
+  "NEXT.JS & REACT",
+  "MOBILE APPS",
+  "AI & LLM SYSTEMS",
+  "INTERACTIVE WEBGL",
+  "CREATIVE UI/UX",
+  "HIGH-PERFORMANCE APIs",
+];
 
-    const timer = setTimeout(() => {
-      if (!isDeleting) {
-        setCurrentText(word.substring(0, currentText.length + 1));
-        setTypingSpeed(speed);
-
-        if (currentText === word) {
-          setTypingSpeed(1500);
-          setIsDeleting(true);
-        }
-      } else {
-        setCurrentText(word.substring(0, currentText.length - 1));
-        setTypingSpeed(speed / 2);
-
-        if (currentText === "") {
-          setIsDeleting(false);
-          setCurrentWordIndex((prev) => (prev + 1) % words.length);
-        }
-      }
-    }, typingSpeed);
-
-    return () => clearTimeout(timer);
-  }, [currentText, isDeleting, currentWordIndex, words, typingSpeed, speed]);
-
-  return (
-    <span className="text-amber-400">
-      {currentText}
-      <span className="animate-pulse">_</span>
-    </span>
-  );
-};
-
-// SocialIcon Component
-const SocialIcon = ({ icon: Icon, href, delay = 0 }) => {
-  return (
-    <motion.a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="relative group"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: delay, duration: 0.5 }}
-      whileHover={{ scale: 1.1 }}
-    >
-      <div className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-400 to-orange-600 blur-md opacity-0 group-hover:opacity-70 transition-opacity duration-300" />
-      <div className="relative flex items-center justify-center h-12 w-12 rounded-full border-2 border-orange-500 bg-black text-amber-400 hover:text-white transition-colors duration-300 z-10">
-        <Icon className="h-6 w-6" />
-      </div>
-    </motion.a>
-  );
-};
-
-// Main Banner Component
-const Banner = () => {
+export default function Banner() {
   const { portfolioData } = usePortfolio();
-  const personal = portfolioData.personal;
-  const social = portfolioData.social;
+  const personal = portfolioData?.personal || {};
+  const social = portfolioData?.social || {};
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
-  const controls = useAnimation();
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: false, threshold: 0.3 });
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const canvasRef = useRef(null);
+  const sectionRef = useRef(null);
+  const leftColRef = useRef(null);
+  const portraitRef = useRef(null);
+  const marqueeRef = useRef(null);
 
-  // Handle animation when component is in view
-  useEffect(() => {
-    if (inView) {
-      controls.start("visible");
-    }
-  }, [controls, inView]);
-
-  // Track mouse position for 3D effect
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-    };
-  }, []);
-
-  // Calculate transform for 3D effect
-  const calculateTransform = (x, y) => {
-    const centerX = window.innerWidth / 2;
-    const centerY = window.innerHeight / 2;
-
-    const moveX = (x - centerX) / 50;
-    const moveY = (y - centerY) / 50;
-
-    return { x: moveX, y: moveY };
-  };
-
-  // Floating Particles Background
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animationFrameId;
-
-    // Set canvas dimensions
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight * 1.2; // Make it a bit taller to ensure full coverage
-    };
-
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-
-    // Particle class
-    class Particle {
-      constructor() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.radius = Math.random() * 2 + 1;
-
-        // Colors that match the amber/orange theme
-        const colors = [
-          "rgba(251, 191, 36, 0.4)", // amber-400
-          "rgba(245, 158, 11, 0.3)", // amber-500
-          "rgba(234, 88, 12, 0.2)", // orange-500
+  const titles =
+    personal.titles && personal.titles.length > 0
+      ? personal.titles
+      : [
+          "Full-Stack Developer",
+          "Web & Mobile App Architect",
+          "AI & Automation Engineer",
+          "UI/UX Product Builder",
         ];
 
-        this.color = colors[Math.floor(Math.random() * colors.length)];
-        this.velocity = {
-          x: (Math.random() - 0.5) * 0.3,
-          y: (Math.random() - 0.5) * 0.3,
-        };
-        this.opacity = Math.random() * 0.5 + 0.2;
-        this.life = 100; // Used for fading in/out
-      }
+  const socialLinks = [
+    { icon: FaLinkedin, href: social.linkedin, label: "LinkedIn" },
+    { icon: FaGithub, href: social.github, label: "GitHub" },
+    { icon: FaXTwitter, href: social.twitter, label: "X" },
+    { icon: FaInstagram, href: social.instagram, label: "Instagram" },
+    { icon: FaDiscord, href: social.discord, label: "Discord" },
+    { icon: FaFacebook, href: social.facebook, label: "Facebook" },
+  ].filter((item) => item.href);
 
-      draw() {
-        if (!ctx) return;
+  const fullName = personal.name || "A S M Maghferat Takmim";
+  const portraitSrc = personal.profileImage || "/assets/takmim-studio.jpg";
+  const logoSrc = personal.logo || "/logo.png";
 
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color.replace(
-          /[^,]+(?=\))/,
-          this.opacity.toString()
-        );
-        ctx.fill();
-      }
+  // GSAP ScrollTrigger Parallax Choreography
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !sectionRef.current) return;
 
-      update() {
-        this.x += this.velocity.x;
-        this.y += this.velocity.y;
+    const ctx = gsap.context(() => {
+      gsap.to(leftColRef.current, {
+        y: -70,
+        opacity: 0.35,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.6,
+        },
+      });
 
-        // Bounce off edges with damping
-        if (this.x - this.radius < 0 || this.x + this.radius > canvas.width) {
-          this.velocity.x = -this.velocity.x * 0.9;
-        }
+      gsap.to(portraitRef.current, {
+        y: -115,
+        scale: 0.94,
+        rotate: -2,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.8,
+        },
+      });
 
-        if (this.y - this.radius < 0 || this.y + this.radius > canvas.height) {
-          this.velocity.y = -this.velocity.y * 0.9;
-        }
+      gsap.to(marqueeRef.current, {
+        x: -90,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.5,
+        },
+      });
+    }, sectionRef);
 
-        // Slowly change direction occasionally
-        if (Math.random() < 0.01) {
-          this.velocity.x += (Math.random() - 0.5) * 0.1;
-          this.velocity.y += (Math.random() - 0.5) * 0.1;
-
-          // Limit max velocity
-          this.velocity.x = Math.max(-0.5, Math.min(0.5, this.velocity.x));
-          this.velocity.y = Math.max(-0.5, Math.min(0.5, this.velocity.y));
-        }
-
-        // Pulsate opacity
-        this.opacity += Math.sin(this.life * 0.05) * 0.01;
-        this.opacity = Math.max(0.1, Math.min(0.6, this.opacity));
-
-        this.life--;
-        if (this.life <= 0) this.life = 100;
-
-        this.draw();
-      }
-    }
-
-    // Create particles
-    const particles = [];
-    const particleCount = Math.min(Math.floor(window.innerWidth / 15), 100); // Responsive count
-
-    for (let i = 0; i < particleCount; i++) {
-      particles.push(new Particle());
-    }
-
-    // Connect particles with lines
-    const connectParticles = () => {
-      const maxDistance = 150;
-
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-
-          if (distance < maxDistance) {
-            const opacity = 0.15 * (1 - distance / maxDistance);
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(251, 191, 36, ${opacity})`;
-            ctx.lineWidth = 0.5;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-    };
-
-    // Animation loop
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      particles.forEach((particle) => particle.update());
-      connectParticles();
-
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    // Cleanup
-    return () => {
-      window.removeEventListener("resize", resizeCanvas);
-      cancelAnimationFrame(animationFrameId);
-    };
+    return () => ctx.revert();
   }, []);
 
-  return (
-    <div className="pt-14 bg-gradient-to-b from-black to-gray-900 text-white">
-      {/* Floating Particles Background */}
-      {/* <canvas
-        ref={canvasRef}
-        className="fixed inset-0 z-0 pointer-events-none"
-        style={{ background: "transparent" }}
-      /> */}
+  const handleCardMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -y * 10, ry: x * 12 });
+  };
 
-      <div className="container mx-auto md:px-16 py-16 relative z-10">
-        <div className="flex flex-col lg:flex-row items-center justify-between">
-          {/* Text Section */}
-          <motion.div
-            ref={ref}
-            className="lg:w-1/2 space-y-6 text-center lg:text-left"
-            initial="hidden"
-            animate={controls}
-            variants={{
-              hidden: { opacity: 0 },
-              visible: { opacity: 1, transition: { staggerChildren: 0.2 } },
-            }}
-          >
+  const scrollToTarget = (e, id) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (window.__lenis) {
+      window.__lenis.scrollTo(el, { offset: -72, duration: 1.25 });
+    } else {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative min-h-[92vh] pt-24 sm:pt-28 pb-4 flex flex-col justify-between overflow-hidden"
+    >
+      {/* Subtle Architectural Grid Mask */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 atelier-grid-mask pointer-events-none"
+      />
+
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 md:px-10 relative z-10 w-full my-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column (7 cols): Awwwards Editorial Typography */}
+          <div ref={leftColRef} className="lg:col-span-7 space-y-7 will-change-transform">
+            {/* Personal Identity Pill */}
             <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 50 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: { duration: 0.8, ease: "easeOut" },
-                },
-              }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full atelier-card"
             >
-              <h3 className="text-xl text-amber-400 font-medium mb-2">
-                Hello, I am
-              </h3>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-2 leading-tight">
-                <span className="bg-gradient-to-r from-amber-400 to-orange-600 bg-clip-text text-transparent">
-                  {personal.name}
+              <span className="w-2 h-2 rounded-full bg-lime animate-pulse" />
+              <span className="text-xs font-medium text-ink">{fullName}</span>
+              <span className="h-3 w-px bg-gold/30" />
+              <span className="text-[11px] font-mono text-gold uppercase tracking-wider">
+                {personal.experience || "4+ Years"} Exp
+              </span>
+            </motion.div>
+
+            {/* Editorial Syne + Italic Instrument Serif Contrast Headline */}
+            <div className="space-y-4">
+              <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.35rem] font-extrabold tracking-[-0.035em] leading-[1.02] text-ink">
+                <span className="block overflow-hidden pb-1">
+                  <motion.span
+                    initial={{ y: "105%" }}
+                    animate={{ y: "0%" }}
+                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                    className="block"
+                  >
+                    Crafting{" "}
+                    <span className="font-serif italic font-normal text-gold tracking-normal">
+                      Scalable
+                    </span>
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden pb-1">
+                  <motion.span
+                    initial={{ y: "105%" }}
+                    animate={{ y: "0%" }}
+                    transition={{
+                      duration: 0.8,
+                      delay: 0.1,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="block"
+                  >
+                    Web, Mobile &amp;{" "}
+                    <span className="font-serif italic font-normal text-gold tracking-normal">
+                      AI
+                    </span>
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden pb-1">
+                  <motion.span
+                    initial={{ y: "105%" }}
+                    animate={{ y: "0%" }}
+                    transition={{
+                      duration: 0.8,
+                      delay: 0.2,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="block"
+                  >
+                    Digital Products<span className="text-gold">.</span>
+                  </motion.span>
                 </span>
               </h1>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-                <TypewriterEffect words={personal.titles} speed={80} />
-              </h2>
-            </motion.div>
 
+              {/* Algorithmic Glyph Scramble Role Line */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.32 }}
+                className="flex items-center gap-2.5 pt-1"
+              >
+                <Terminal className="w-4 h-4 text-gold flex-shrink-0" />
+                <GlyphScrambleText
+                  phrases={titles}
+                  className="font-mono text-xs sm:text-base text-gold font-medium tracking-wide"
+                />
+              </motion.div>
+            </div>
+
+            {/* Crisp Professional Bio */}
             <motion.p
-              className="text-lg text-gray-300 max-w-lg mx-auto lg:mx-0"
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.65,
+                delay: 0.38,
+                ease: [0.16, 1, 0.3, 1],
               }}
+              className="text-sm sm:text-base md:text-[1.06rem] text-ink-secondary max-w-xl leading-relaxed"
             >
-              {personal.bio}
+              {personal.bio ||
+                "Full-Stack Developer with 4+ years of experience building modern, scalable, and AI-powered Web & Mobile applications that deliver clean UI/UX, strong architecture, and reliable performance."}
             </motion.p>
 
+            {/* Primary & Secondary Actions */}
             <motion.div
-              className="flex gap-4 justify-center lg:justify-start"
-              variants={{
-                hidden: { opacity: 0 },
-                visible: {
-                  opacity: 1,
-                  transition: { staggerChildren: 0.1, delayChildren: 0.3 },
-                },
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.65,
+                delay: 0.45,
+                ease: [0.16, 1, 0.3, 1],
               }}
-            >
-              <SocialIcon icon={Linkedin} href={social.linkedin} delay={0.1} />
-              <SocialIcon icon={Instagram} href={social.instagram} delay={0.2} />
-              <SocialIcon icon={Github} href={social.github} delay={0.3} />
-              <SocialIcon icon={FaDiscord} href={social.discord} delay={0.4} />
-            </motion.div>
-
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 20 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: { duration: 0.6, delay: 0.6 },
-                },
-              }}
+              className="flex flex-wrap items-center gap-3.5 pt-1"
             >
               <a
-                href={personal.resume}
-                download="Takmim_Resume"
-                className="group relative inline-flex items-center justify-center px-8 py-3 overflow-hidden font-medium transition-all bg-transparent rounded-full hover:bg-transparent"
+                href="#project"
+                onClick={(e) => scrollToTarget(e, "project")}
+                data-cursor="WORK"
+                className="group px-6 py-3.5 rounded-full font-semibold text-sm bg-lime text-[#08100D] shadow-gold hover:brightness-105 transition-all inline-flex items-center gap-2"
               >
-                <span className="absolute inset-0 border-2 border-amber-500 rounded-full"></span>
-                <span className="absolute inset-0 border-2 border-orange-600 rounded-full animate-spin-slow opacity-0 group-hover:opacity-100"></span>
-                <span className="relative flex items-center justify-center gap-2 text-amber-400 group-hover:text-white transition-colors duration-300 z-10">
-                  Download Resume
-                  <Download className="h-5 w-5 animate-bounce-slow" />
-                </span>
-                <span className="absolute inset-0 h-full w-full scale-0 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 transition-all duration-300 ease-out group-hover:scale-100 group-hover:opacity-80"></span>
+                <SlideSwapText>Explore Selected Work</SlideSwapText>
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
-            </motion.div>
-          </motion.div>
 
-          {/* Image Section */}
-          <motion.div
-            className="lg:w-1/2 flex justify-center items-center mt-10 lg:mt-0"
-            style={{
-              transform: `perspective(1000px) rotateY(${
-                calculateTransform(mousePosition.x, mousePosition.y).x
-              }deg) rotateX(${-calculateTransform(
-                mousePosition.x,
-                mousePosition.y
-              ).y}deg)`,
-              transition: "transform 0.1s ease-out",
-            }}
-          >
+              {personal.resume && (
+                <a
+                  href={personal.resume}
+                  download="Takmim_Resume.pdf"
+                  data-cursor="CV"
+                  className="group px-6 py-3.5 rounded-full font-semibold text-sm atelier-card text-ink inline-flex items-center gap-2"
+                >
+                  <Download className="w-4 h-4 text-gold" />
+                  <SlideSwapText>Download Resume</SlideSwapText>
+                </a>
+              )}
+            </motion.div>
+
+            {/* Proof Strip + Socials */}
             <motion.div
-              className="relative"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1, delay: 0.3 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.7, delay: 0.55 }}
+              className="flex flex-wrap items-center justify-between gap-6 pt-6 border-t border-hairline max-w-xl"
             >
-              <div className="relative h-64 w-64 md:h-80 md:w-80 lg:h-96 lg:w-96 rounded-full border-4 border-orange-500 overflow-hidden">
-                <img
-                  src={personal.profileImage || "https://via.placeholder.com/400"}
-                  alt={personal.name}
-                  className="w-full h-full object-cover"
-                />
+              <div className="flex items-center gap-6">
+                <div>
+                  <p className="font-display text-2xl sm:text-3xl font-bold text-ink">
+                    {personal.experience || "4+"}
+                  </p>
+                  <p className="text-[10px] font-mono text-ink-muted tracking-wider mt-0.5">
+                    YEARS EXP
+                  </p>
+                </div>
+                <div className="h-8 w-px bg-hairline" />
+                <div>
+                  <p className="font-display text-2xl sm:text-3xl font-bold text-gold">
+                    Web · AI
+                  </p>
+                  <p className="text-[10px] font-mono text-ink-muted tracking-wider mt-0.5">
+                    FULL-STACK CRAFT
+                  </p>
+                </div>
               </div>
 
+              <div className="flex items-center gap-2">
+                {socialLinks.map(({ icon: Icon, href, label }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="w-9 h-9 rounded-full atelier-card text-ink-secondary hover:text-gold flex items-center justify-center transition-all hover:-translate-y-0.5"
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                  </a>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Right Column (5 cols): Interactive Parallax Studio Portrait */}
+          <motion.div
+            ref={portraitRef}
+            initial={{ opacity: 0, scale: 0.94, y: 28 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 flex justify-center lg:justify-end will-change-transform"
+          >
+            <div
+              onMouseMove={handleCardMove}
+              onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+              data-cursor="HELLO"
+              style={{ perspective: "1100px" }}
+              className="relative w-full max-w-[460px] lg:max-w-[500px]"
+            >
+              {/* Ambient Electric-Lime Halo */}
+              <div
+                aria-hidden="true"
+                className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-tr from-lime/20 via-transparent to-mint/15 blur-2xl pointer-events-none"
+              />
+
               <motion.div
-                className="absolute -bottom-4 -right-4 h-24 w-24 md:h-32 md:w-32 rounded-full bg-black flex items-center justify-center border-2 border-orange-500"
-                initial={{ scale: 0, rotate: -40 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ duration: 0.5, delay: 1 }}
+                animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
+                transition={{ type: "spring", stiffness: 220, damping: 24 }}
+                style={{ transformStyle: "preserve-3d" }}
+                className="relative rounded-[2rem] atelier-card p-3 border-strong/40"
               >
-                <div className="text-center">
-                  <p className="text-amber-400 text-sm font-bold">{personal.experience}</p>
-                  <p className="text-white text-xs">Experience</p>
+                <div className="relative aspect-[3/3.65] w-full rounded-[1.5rem] overflow-hidden bg-[#08100D] border border-hairline">
+                  <Image
+                    src={portraitSrc}
+                    alt={fullName}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 92vw, 500px"
+                    className="object-cover object-top scale-[1.03]"
+                  />
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08100D] via-[#08100D]/20 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 ring-1 ring-inset ring-lime/15 rounded-[1.5rem] pointer-events-none" />
+
+                  {/* Top-Right Monogram */}
+                  <div className="absolute top-3.5 right-3.5 w-11 h-11 rounded-2xl bg-[#08100D]/80 backdrop-blur-md border border-lime/35 p-1.5 flex items-center justify-center shadow-lg">
+                    <Image
+                      src={logoSrc}
+                      alt="MT Monogram"
+                      width={32}
+                      height={32}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+
+                  {/* Bottom Studio Caption */}
+                  <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-lime flex items-center gap-1.5">
+                        <Sparkles className="w-3 h-3" />
+                        DESIGN &amp; ENGINEERING
+                      </p>
+                      <p className="font-display text-lg font-bold text-[#F4F2EB] mt-0.5 leading-tight">
+                        {fullName}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </motion.div>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
-
-        {/* Scroll Indicator */}
-        <motion.div
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.5, duration: 0.5 }}
-        >
-          <div className="flex flex-col items-center">
-            <p className="text-amber-400 text-sm mb-2">Scroll Down</p>
-            <div className="w-6 h-10 border-2 border-amber-400 rounded-full flex justify-center p-1">
-              <motion.div
-                className="w-1 h-2 bg-amber-400 rounded-full"
-                animate={{
-                  y: [0, 12, 0],
-                }}
-                transition={{
-                  repeat: Number.POSITIVE_INFINITY,
-                  duration: 1.5,
-                  ease: "easeInOut",
-                }}
-              />
-            </div>
-          </div>
-        </motion.div>
       </div>
-    </div>
-  );
-};
 
-export default Banner;
+      {/* Bottom Kinetic Editorial Ticker + Scroll Cue */}
+      <div className="relative z-10 mt-12 space-y-5">
+        <div className="flex justify-center">
+          <a
+            href="#about"
+            onClick={(e) => scrollToTarget(e, "about")}
+            className="group inline-flex items-center gap-2.5 text-ink-muted hover:text-gold transition-colors"
+          >
+            <span className="font-mono text-[10px] uppercase tracking-[0.28em]">
+              Scroll to Experience
+            </span>
+            <motion.span
+              animate={{ y: [0, 4, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+              className="w-6 h-8 rounded-full border border-hairline group-hover:border-strong flex items-center justify-center"
+            >
+              <ArrowDown className="w-3 h-3 text-gold" />
+            </motion.span>
+          </a>
+        </div>
+
+        <div className="border-y border-hairline bg-surface/40 backdrop-blur-md py-3 overflow-hidden">
+          <div ref={marqueeRef} className="animate-marquee-left items-center gap-8">
+            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+              <div key={idx} className="flex items-center gap-8 whitespace-nowrap">
+                <span className="font-mono text-[11px] tracking-[0.26em] uppercase text-ink-secondary">
+                  {item}
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-gold" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

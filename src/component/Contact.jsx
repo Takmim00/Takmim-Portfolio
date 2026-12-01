@@ -1,761 +1,395 @@
-import emailjs from "@emailjs/browser"
-import { motion, useAnimation, useInView } from "framer-motion"
-import { Github, Instagram, Linkedin, Loader2, Mail, MapPin, Phone, Send, Twitter } from 'lucide-react'
-import { useEffect, useRef, useState } from "react"
-import { toast, ToastContainer } from "react-toastify"
-import "react-toastify/dist/ReactToastify.css"
-import { usePortfolio } from "../context/PortfolioContext";
+"use client";
 
-const Contact = () => {
+import emailjs from "@emailjs/browser";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from "lucide-react";
+import {
+  FaDiscord,
+  FaFacebook,
+  FaGithub,
+  FaInstagram,
+  FaLinkedin,
+  FaXTwitter,
+} from "react-icons/fa6";
+import { usePortfolio } from "../context/PortfolioContext";
+import { SlideSwapText } from "./KineticText";
+
+export default function Contact() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     subject: "",
     message: "",
-  })
-  const [errors, setErrors] = useState({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [activeTab, setActiveTab] = useState("message")
-  const formRef = useRef(null)
-  const containerRef = useRef(null)
-  const isInView = useInView(containerRef, { once: false, threshold: 0.2 })
-  const controls = useAnimation()
+  });
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
   const { portfolioData } = usePortfolio();
-  const contact = portfolioData.contact;
-  const social = portfolioData.social;
+  const contact = portfolioData?.contact || {};
+  const social = portfolioData?.social || {};
+  const emailAddress = contact.email || "takmimm@gmail.com";
 
-  // Floating elements animation
-  const floatingElements = Array.from({ length: 15 }).map((_, i) => ({
-    id: i,
-    size: Math.random() * 10 + 5,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    duration: Math.random() * 10 + 15,
-    delay: Math.random() * 5,
-  }))
-
-  useEffect(() => {
-    if (isInView) {
-      controls.start("visible")
-    }
-  }, [isInView, controls])
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(emailAddress);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2400);
+    } catch {}
+  };
 
   const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-    // Clear error when user types
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }))
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
-  }
+  };
 
   const validateForm = () => {
-    const newErrors = {}
-    if (!formData.name.trim()) newErrors.name = "Name is required"
+    const newErrors = {};
+    if (!formData.name.trim()) newErrors.name = "Name is required";
     if (!formData.email.trim()) {
-      newErrors.email = "Email is required"
+      newErrors.email = "Email is required";
     } else if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
-      newErrors.email = "Email is invalid"
+      newErrors.email = "Invalid email format";
     }
-    if (!formData.subject.trim()) newErrors.subject = "Subject is required"
-    if (!formData.message.trim()) newErrors.message = "Message is required"
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
+    if (!formData.subject.trim()) newErrors.subject = "Subject is required";
+    if (!formData.message.trim()) newErrors.message = "Message is required";
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (!validateForm()) return
-    setIsSubmitting(true)
+    e.preventDefault();
+    setSubmitStatus(null);
+    if (!validateForm()) return;
+    setIsSubmitting(true);
     try {
-      const serviceId = "service_e9iqelg"
-      const templateId = "template_ecf26bv"
-      const publicKey = "_FMPfnej307GndFRC"
-      // Include the subject in the message body since the template has a hardcoded subject
-      const enhancedMessage = `Subject: ${formData.subject}\n\n${formData.message}`
-      const templateParams = {
-        from_name: formData.name,
-        from_email: formData.email,
-        // Still include the subject in case the template is updated later
-        subject: formData.subject,
-        // Include the subject in the message body
-        message: enhancedMessage,
-        // For reply functionality
-        reply_to: formData.email,
-      }
-      await emailjs.send(serviceId, templateId, templateParams, publicKey)
-      toast.success("Message sent successfully! I'll get back to you soon.")
-      setFormData({ name: "", email: "", subject: "", message: "" })
+      const serviceId = "service_e9iqelg";
+      const templateId = "template_ecf26bv";
+      const publicKey = "_FMPfnej307GndFRC";
+
+      const enhancedMessage = `Subject: ${formData.subject}\n\n${formData.message}`;
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          from_name: formData.name,
+          from_email: formData.email,
+          subject: formData.subject,
+          message: enhancedMessage,
+          reply_to: formData.email,
+        },
+        publicKey
+      );
+      setSubmitStatus({
+        type: "success",
+        text: "Message sent successfully. I will get back to you shortly.",
+      });
+      setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (error) {
-      console.error("Failed to send email:", error)
-      toast.error("Failed to send message. Please try again later.")
+      console.error("Failed to send email:", error);
+      setSubmitStatus({
+        type: "error",
+        text: `Failed to send right now. Please email directly at ${emailAddress}.`,
+      });
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
+
+  const socialItems = [
+    { icon: FaLinkedin, href: social.linkedin, label: "LinkedIn" },
+    { icon: FaGithub, href: social.github, label: "GitHub" },
+    { icon: FaXTwitter, href: social.twitter, label: "X" },
+    { icon: FaInstagram, href: social.instagram, label: "Instagram" },
+    { icon: FaDiscord, href: social.discord, label: "Discord" },
+    { icon: FaFacebook, href: social.facebook, label: "Facebook" },
+  ].filter((i) => i.href);
 
   return (
-    <section ref={containerRef} className="relative py-18 overflow-hidden bg-gradient-to-b from-black " id="contact">
-      <ToastContainer position="top-right" theme="dark" />
-      {/* Floating elements background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {floatingElements.map((el) => (
-          <motion.div
-            key={el.id}
-            className="absolute rounded-full bg-gradient-to-r from-amber-500/10 to-orange-500/20"
-            style={{ width: el.size, height: el.size }}
-            initial={{ x: `${el.x}%`, y: `${el.y}%`, opacity: 0.2 }}
-            animate={{
-              x: [`${el.x}%`, `${el.x + 10}%`, `${el.x - 5}%`, `${el.x}%`],
-              y: [`${el.y}%`, `${el.y - 15}%`, `${el.y + 10}%`, `${el.y}%`],
-              opacity: [0.2, 0.5, 0.3, 0.2],
-            }}
-            transition={{
-              duration: el.duration,
-              repeat: Number.POSITIVE_INFINITY,
-              delay: el.delay,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
-      {/* Hexagon grid background */}
-      <div className="absolute inset-0 opacity-5">
-        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <pattern id="hexagons" width="50" height="43.4" patternUnits="userSpaceOnUse" patternTransform="scale(2)">
-            <path
-              d="M25,0 L50,14.4 L50,43.4 L25,57.8 L0,43.4 L0,14.4 Z"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1"
-            />
-          </pattern>
-          <rect width="100%" height="100%" fill="url(#hexagons)" />
-        </svg>
-      </div>
-      <div className="container relative z-10 px-4 mx-auto">
-        {/* Section header */}
-        <motion.div
-          className="mb-16 text-center"
-          initial={{ opacity: 0, y: -20 }}
-          animate={controls}
-          variants={{
-            visible: { opacity: 1, y: 0, transition: { duration: 0.8 } },
-          }}
-        >
-          <h2 className="text-5xl md:text-6xl lg:text-7xl font-extrabold">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-600">
-              CONTACT ME
-            </span>
+    <section id="contact" className="py-14 sm:py-20 relative">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 md:px-10 space-y-12">
+        <div className="space-y-3 max-w-2xl">
+          <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold">
+            04 // CONTACT
+          </span>
+          <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-ink leading-[1.08]">
+            Let&apos;s turn your{" "}
+            <span className="font-serif italic font-normal text-gold tracking-normal">
+              vision
+            </span>{" "}
+            into a high-performance digital product.
           </h2>
-          <motion.div
-            className="h-1 mx-auto mt-4 bg-gradient-to-r from-amber-400 to-orange-600"
-            initial={{ width: 0 }}
-            animate={controls}
-            variants={{
-              visible: {
-                width: "150px",
-                transition: { duration: 1, delay: 0.3 },
-              },
-            }}
-          />
-          <motion.p
-            className="max-w-2xl mx-auto mt-6 text-lg text-gray-400"
-            initial={{ opacity: 0 }}
-            animate={controls}
-            variants={{
-              visible: {
-                opacity: 1,
-                transition: { duration: 0.8, delay: 0.5 },
-              },
-            }}
-          >
-            Let's collaborate and bring your ideas to life
-          </motion.p>
-        </motion.div>
-        {/* Main contact card */}
+        </div>
+
         <motion.div
-          className="max-w-5xl mx-auto"
-          initial={{ opacity: 0, y: 50 }}
-          animate={controls}
-          variants={{
-            visible: {
-              opacity: 1,
-              y: 0,
-              transition: { duration: 0.8, delay: 0.3 },
-            },
-          }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.5 }}
+          className="rounded-3xl ice-card overflow-hidden"
         >
-          <div className="relative overflow-hidden bg-gray-900/50 backdrop-blur-md rounded-3xl border border-gray-800">
-            {/* Decorative elements */}
-            <div className="absolute top-0 left-0 w-40 h-40 bg-gradient-to-r from-amber-500/20 to-orange-600/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
-            <div className="absolute bottom-0 right-0 w-60 h-60 bg-gradient-to-r from-orange-600/20 to-amber-500/20 rounded-full blur-3xl translate-x-1/3 translate-y-1/3"></div>
-            {/* Content container */}
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-5">
-              {/* Left side - Contact info (always visible on desktop) */}
-              <div className="p-8 lg:p-12 lg:col-span-2 bg-gradient-to-br from-gray-900/80 to-black/80 backdrop-blur-md hidden lg:block">
-                <motion.h3
-                  className="mb-6 text-2xl font-bold text-white"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={controls}
-                  variants={{
-                    visible: {
-                      opacity: 1,
-                      x: 0,
-                      transition: { duration: 0.6, delay: 0.4 },
-                    },
-                  }}
-                >
-                  Contact Information
-                </motion.h3>
-                <div className="space-y-8">
-                  {/* Contact details with staggered animations */}
-                  {[{
-                    icon: Mail,
-                    title: "Email",
-                    value: contact.email,
-                    link: `mailto:${contact.email}`,
-                    delay: 0.5,
-                  }, {
-                    icon: Phone,
-                    title: "Phone",
-                    value: contact.phone,
-                    link: `tel:${contact.phone}`,
-                    delay: 0.6,
-                  }, {
-                    icon: MapPin,
-                    title: "Location",
-                    value: contact.location,
-                    delay: 0.7,
-                  }].map((item, index) => (
-                    <motion.div
-                      key={index}
-                      className="flex items-start gap-4"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={controls}
-                      variants={{
-                        visible: {
-                          opacity: 1,
-                          y: 0,
-                          transition: { duration: 0.6, delay: item.delay },
-                        },
-                      }}
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Left Info */}
+            <div className="lg:col-span-5 p-6 sm:p-9 bg-surface-elevated/45 border-b lg:border-b-0 lg:border-r border-hairline flex flex-col justify-between space-y-8">
+              <div className="space-y-6">
+                <div className="space-y-1.5">
+                  <h3 className="font-display text-xl font-bold text-ink">
+                    Direct Channels
+                  </h3>
+                  <p className="text-xs sm:text-sm text-ink-secondary">
+                    Available for full-stack web &amp; mobile engineering, AI integrations, and product collaborations.
+                  </p>
+                </div>
+
+                {/* One-Click Email Copy */}
+                <div className="p-4 rounded-2xl bg-canvas/55 border border-hairline space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-ink-muted">
+                    <span className="flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-ice" />
+                      EMAIL
+                    </span>
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      className="inline-flex items-center gap-1 text-ink hover:text-ice font-semibold transition-colors"
                     >
-                      <div className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-amber-500/20 to-orange-600/20 backdrop-blur-sm">
-                        <item.icon className="w-5 h-5 text-amber-400" />
+                      {copiedEmail ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-mint" />
+                          <span className="text-mint">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <a
+                    href={`mailto:${emailAddress}`}
+                    className="block font-display text-sm sm:text-base font-bold text-ink hover:text-ice transition-colors break-all"
+                  >
+                    {emailAddress}
+                  </a>
+                </div>
+
+                <div className="space-y-4">
+                  {contact.phone && (
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-10 h-10 rounded-xl bg-canvas/60 border border-hairline flex items-center justify-center text-ice">
+                        <Phone className="w-4 h-4" />
                       </div>
                       <div>
-                        <h4 className="text-lg font-medium text-white">{item.title}</h4>
-                        {item.link ? (
-                          <a
-                            href={item.link}
-                            className="text-gray-400 hover:text-amber-400 transition-colors duration-300"
-                          >
-                            {item.value}
-                          </a>
-                        ) : (
-                          <p className="text-gray-400">{item.value}</p>
-                        )}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-                {/* Social media links */}
-                <motion.div
-                  className="mt-12 pt-8 border-t border-gray-800/50"
-                  initial={{ opacity: 0 }}
-                  animate={controls}
-                  variants={{
-                    visible: {
-                      opacity: 1,
-                      transition: { duration: 0.8, delay: 0.8 },
-                    },
-                  }}
-                >
-                  <h4 className="mb-6 text-lg font-medium text-white">Follow Me</h4>
-                  <div className="flex flex-wrap gap-4">
-                    {[{
-                      icon: Github,
-                      href: social.github,
-                      delay: 0.9,
-                    }, {
-                      icon: Linkedin,
-                      href: social.linkedin,
-                      delay: 1.0,
-                    }, {
-                      icon: Instagram,
-                      href: social.instagram,
-                      delay: 1.1,
-                    }, {
-                      icon: Twitter,
-                      href: social.twitter,
-                      delay: 1.2,
-                    }].map((socialLink, index) => (
-                      <motion.a
-                        key={index}
-                        href={socialLink.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group relative"
-                        initial={{ opacity: 0, scale: 0 }}
-                        animate={controls}
-                        variants={{
-                          visible: {
-                            opacity: 1,
-                            scale: 1,
-                            transition: {
-                              type: "spring",
-                              stiffness: 260,
-                              damping: 20,
-                              delay: socialLink.delay,
-                            },
-                          },
-                        }}
-                        whileHover={{ y: -5 }}
-                      >
-                        <span className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-400 to-orange-600 blur-md opacity-0 group-hover:opacity-70 transition-opacity duration-300" />
-                        <div className="relative flex items-center justify-center w-10 h-10 rounded-full border border-gray-700 bg-gray-900 text-gray-400 group-hover:text-white group-hover:border-amber-400 transition-all duration-300">
-                          <socialLink.icon className="w-5 h-5" />
-                        </div>
-                      </motion.a>
-                    ))}
-                  </div>
-                </motion.div>
-              </div>
-              {/* Right side - Form */}
-              <div className="p-8 lg:p-12 lg:col-span-3">
-                {/* Mobile tabs */}
-                <div className="flex mb-8 lg:hidden">
-                  <button
-                    className={`flex-1 py-2 text-center transition-colors duration-300 ${activeTab === "message" ? "text-amber-400 border-b-2 border-amber-400" : "text-gray-400 border-b border-gray-800"}`}
-                    onClick={() => setActiveTab("message")}
-                    type="button"
-                  >
-                    Send Message
-                  </button>
-                  <button
-                    className={`flex-1 py-2 text-center transition-colors duration-300 ${activeTab === "info" ? "text-amber-400 border-b-2 border-amber-400" : "text-gray-400 border-b border-gray-800"}`}
-                    onClick={() => setActiveTab("info")}
-                    type="button"
-                  >
-                    Contact Info
-                  </button>
-                </div>
-                {/* Mobile view content */}
-                <div className="lg:hidden">
-                  {/* Contact info tab content */}
-                  {activeTab === "info" && (
-                    <div className="space-y-6 mb-8">
-                      {[{
-                        icon: Mail,
-                        title: "Email",
-                        value: contact.email,
-                        link: `mailto:${contact.email}`,
-                      }, {
-                        icon: Phone,
-                        title: "Phone",
-                        value: contact.phone,
-                        link: `tel:${contact.phone}`,
-                      }, {
-                        icon: MapPin,
-                        title: "Location",
-                        value: contact.location,
-                      }].map((item, index) => (
-                        <div key={index} className="flex items-start gap-4">
-                          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-orange-600/20">
-                            <item.icon className="w-4 h-4 text-amber-400" />
-                          </div>
-                          <div>
-                            <h4 className="text-base font-medium text-white">{item.title}</h4>
-                            {item.link ? (
-                              <a
-                                href={item.link}
-                                className="text-sm text-gray-400 hover:text-amber-400 transition-colors duration-300"
-                              >
-                                {item.value}
-                              </a>
-                            ) : (
-                              <p className="text-sm text-gray-400">{item.value}</p>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                      {/* Social links for mobile */}
-                      <div className="pt-6 border-t border-gray-800/50">
-                        <h4 className="mb-4 text-base font-medium text-white">Follow Me</h4>
-                        <div className="flex gap-3">
-                          {[{
-                            icon: Github,
-                            href: social.github,
-                          }, {
-                            icon: Linkedin,
-                            href: social.linkedin,
-                          }, {
-                            icon: Instagram,
-                            href: social.instagram,
-                          }, {
-                            icon: Twitter,
-                            href: social.twitter,
-                          }].map((socialLink, index) => (
-                            <a
-                              key={index}
-                              href={socialLink.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex items-center justify-center w-9 h-9 rounded-full border border-gray-700 bg-gray-900 text-gray-400 hover:text-white hover:border-amber-400 transition-all duration-300"
-                            >
-                              <socialLink.icon className="w-4 h-4" />
-                            </a>
-                          ))}
-                        </div>
+                        <p className="font-mono text-[10px] uppercase text-ink-muted">
+                          PHONE
+                        </p>
+                        <a
+                          href={`tel:${contact.phone}`}
+                          className="text-sm font-semibold text-ink hover:text-ice transition-colors"
+                        >
+                          {contact.phone}
+                        </a>
                       </div>
                     </div>
                   )}
-                  {/* Message form tab content - KEY FIX: Always render the form but control visibility with CSS */}
-                  <div className={activeTab === "message" ? "block" : "hidden"}>
-                    <motion.h3
-                      className="mb-6 text-2xl font-bold text-white"
-                      initial={{ opacity: 0 }}
-                      animate={controls}
-                      variants={{
-                        visible: {
-                          opacity: 1,
-                          transition: { duration: 0.6, delay: 0.4 },
-                        },
-                      }}
-                    >
-                      Send Me a Message
-                    </motion.h3>
 
-                    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
-                      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                        {/* Name field */}
-                        <motion.div
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={controls}
-                          variants={{
-                            visible: {
-                              opacity: 1,
-                              y: 0,
-                              transition: { duration: 0.6, delay: 0.5 },
-                            },
-                          }}
-                        >
-                          <label className="block mb-2 text-sm font-medium text-white">Your Name</label>
-                          <div
-                            className={`relative rounded-lg overflow-hidden ${errors.name ? "ring-2 ring-red-500" : ""}`}
-                          >
-                            <input
-                              type="text"
-                              name="name"
-                              value={formData.name}
-                              onChange={handleChange}
-                              className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-amber-400 transition-colors duration-300"
-                              placeholder="Your Name"
-                            />
-                            {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
-                          </div>
-                        </motion.div>
-
-                        {/* Email field */}
-                        <motion.div
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={controls}
-                          variants={{
-                            visible: {
-                              opacity: 1,
-                              y: 0,
-                              transition: { duration: 0.6, delay: 0.6 },
-                            },
-                          }}
-                        >
-                          <label className="block mb-2 text-sm font-medium text-white">Email Address</label>
-                          <div
-                            className={`relative rounded-lg overflow-hidden ${errors.email ? "ring-2 ring-red-500" : ""}`}
-                          >
-                            <input
-                              type="email"
-                              name="email"
-                              value={formData.email}
-                              onChange={handleChange}
-                              className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-amber-400 transition-colors duration-300"
-                              placeholder="your.email@example.com"
-                            />
-                            {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
-                          </div>
-                        </motion.div>
+                  {contact.location && (
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-10 h-10 rounded-xl bg-canvas/60 border border-hairline flex items-center justify-center text-ice">
+                        <MapPin className="w-4 h-4" />
                       </div>
-                      {/* Subject field */}
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={controls}
-                        variants={{
-                          visible: {
-                            opacity: 1,
-                            y: 0,
-                            transition: { duration: 0.6, delay: 0.7 },
-                          },
-                        }}
-                      >
-                        <label className="block mb-2 text-sm font-medium text-white">Subject</label>
-                        <div
-                          className={`relative rounded-lg overflow-hidden ${errors.subject ? "ring-2 ring-red-500" : ""}`}
-                        >
-                          <input
-                            type="text"
-                            name="subject"
-                            value={formData.subject}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-amber-400 transition-colors duration-300"
-                            placeholder="Project Inquiry"
-                          />
-                          {errors.subject && <p className="mt-1 text-xs text-red-500">{errors.subject}</p>}
-                        </div>
-                      </motion.div>
-                      {/* Message field */}
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={controls}
-                        variants={{
-                          visible: {
-                            opacity: 1,
-                            y: 0,
-                            transition: { duration: 0.6, delay: 0.8 },
-                          },
-                        }}
-                      >
-                        <label className="block mb-2 text-sm font-medium text-white">Your Message</label>
-                        <div
-                          className={`relative rounded-lg overflow-hidden ${errors.message ? "ring-2 ring-red-500" : ""}`}
-                        >
-                          <textarea
-                            name="message"
-                            value={formData.message}
-                            onChange={handleChange}
-                            rows={5}
-                            className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-amber-400 transition-colors duration-300 resize-none"
-                            placeholder="Tell me about your project or idea..."
-                          />
-                          {errors.message && <p className="mt-1 text-xs text-red-500">{errors.message}</p>}
-                        </div>
-                      </motion.div>
-                      {/* Submit button */}
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={controls}
-                        variants={{
-                          visible: {
-                            opacity: 1,
-                            y: 0,
-                            transition: { duration: 0.6, delay: 0.9 },
-                          },
-                        }}
-                        className="flex justify-end"
-                      >
-                        <button
-                          type="submit"
-                          disabled={isSubmitting}
-                          className="group relative inline-flex items-center justify-center px-8 py-3 overflow-hidden font-medium transition-all bg-transparent rounded-lg border-2 border-amber-400 text-amber-400 hover:text-white disabled:opacity-70 disabled:cursor-not-allowed"
-                        >
-                          <span className="absolute inset-0 h-full w-full scale-0 rounded-lg bg-gradient-to-r from-amber-400 to-orange-600 transition-all duration-300 ease-out group-hover:scale-100 group-hover:opacity-90"></span>
-                          <span className="relative flex items-center justify-center gap-2">
-                            {isSubmitting ? (
-                              <>
-                                <Loader2 className="w-5 h-5 animate-spin" />
-                                Sending...
-                              </>
-                            ) : (
-                              <>
-                                Send Message
-                                <Send className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                              </>
-                            )}
-                          </span>
-                        </button>
-                      </motion.div>
-                    </form>
-                  </div>
-                </div>
-                {/* Desktop form (always visible) */}
-                <div className="hidden lg:block">
-                  <motion.h3
-                    className="mb-6 text-2xl font-bold text-white"
-                    initial={{ opacity: 0 }}
-                    animate={controls}
-                    variants={{
-                      visible: {
-                        opacity: 1,
-                        transition: { duration: 0.6, delay: 0.4 },
-                      },
-                    }}
-                  >
-                    Send Me a Message
-                  </motion.h3>
-                  <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      {/* Name field */}
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={controls}
-                        variants={{
-                          visible: {
-                            opacity: 1,
-                            y: 0,
-                            transition: { duration: 0.6, delay: 0.5 },
-                          },
-                        }}
-                      >
-                        <label className="block mb-2 text-sm font-medium text-white">Your Name</label>
-                        <div
-                          className={`relative rounded-lg overflow-hidden ${errors.name ? "ring-2 ring-red-500" : ""}`}
-                        >
-                          <input
-                            type="text"
-                            name="name"
-                            value={formData.name}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-amber-400 transition-colors duration-300"
-                            placeholder="Your Name"
-                          />
-                          {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
-                        </div>
-                      </motion.div>
-                      {/* Email field */}
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={controls}
-                        variants={{
-                          visible: {
-                            opacity: 1,
-                            y: 0,
-                            transition: { duration: 0.6, delay: 0.6 },
-                          },
-                        }}
-                      >
-                        <label className="block mb-2 text-sm font-medium text-white">Email Address</label>
-                        <div
-                          className={`relative rounded-lg overflow-hidden ${errors.email ? "ring-2 ring-red-500" : ""}`}
-                        >
-                          <input
-                            type="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-amber-400 transition-colors duration-300"
-                            placeholder="your.email@example.com"
-                          />
-                          {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
-                        </div>
-                      </motion.div>
+                      <div>
+                        <p className="font-mono text-[10px] uppercase text-ink-muted">
+                          LOCATION
+                        </p>
+                        <p className="text-sm font-semibold text-ink">
+                          {contact.location}
+                        </p>
+                      </div>
                     </div>
-                    {/* Subject field */}
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={controls}
-                      variants={{
-                        visible: {
-                          opacity: 1,
-                          y: 0,
-                          transition: { duration: 0.6, delay: 0.7 },
-                        },
-                      }}
+                  )}
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-hairline space-y-3">
+                <p className="font-mono text-[11px] uppercase text-ink-muted">
+                  CONNECT
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {socialItems.map(({ icon: Icon, href, label }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      className="w-9 h-9 rounded-full bg-canvas/60 border border-hairline hover:border-strong text-ink-secondary hover:text-ice flex items-center justify-center transition-all hover:-translate-y-0.5"
                     >
-                      <label className="block mb-2 text-sm font-medium text-white">Subject</label>
-                      <div
-                        className={`relative rounded-lg overflow-hidden ${errors.subject ? "ring-2 ring-red-500" : ""}`}
-                      >
-                        <input
-                          type="text"
-                          name="subject"
-                          value={formData.subject}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-amber-400 transition-colors duration-300"
-                          placeholder="Project Inquiry"
-                        />
-                        {errors.subject && <p className="mt-1 text-xs text-red-500">{errors.subject}</p>}
-                      </div>
-                    </motion.div>
-                    {/* Message field */}
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={controls}
-                      variants={{
-                        visible: {
-                          opacity: 1,
-                          y: 0,
-                          transition: { duration: 0.6, delay: 0.8 },
-                        },
-                      }}
-                    >
-                      <label className="block mb-2 text-sm font-medium text-white">Your Message</label>
-                      <div
-                        className={`relative rounded-lg overflow-hidden ${errors.message ? "ring-2 ring-red-500" : ""}`}
-                      >
-                        <textarea
-                          name="message"
-                          value={formData.message}
-                          onChange={handleChange}
-                          rows={5}
-                          className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 text-white rounded-lg focus:outline-none focus:border-amber-400 transition-colors duration-300 resize-none"
-                          placeholder="Tell me about your project or idea..."
-                        />
-                        {errors.message && <p className="mt-1 text-xs text-red-500">{errors.message}</p>}
-                      </div>
-                    </motion.div>
-                    {/* Submit button */}
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={controls}
-                      variants={{
-                        visible: {
-                          opacity: 1,
-                          y: 0,
-                          transition: { duration: 0.6, delay: 0.9 },
-                        },
-                      }}
-                      className="flex justify-end"
-                    >
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="group relative inline-flex items-center justify-center px-8 py-3 overflow-hidden font-medium transition-all bg-transparent rounded-lg border-2 border-amber-400 text-amber-400 hover:text-white disabled:opacity-70 disabled:cursor-not-allowed"
-                      >
-                        <span className="absolute inset-0 h-full w-full scale-0 rounded-lg bg-gradient-to-r from-amber-400 to-orange-600 transition-all duration-300 ease-out group-hover:scale-100 group-hover:opacity-90"></span>
-                        <span className="relative flex items-center justify-center gap-2">
-                          {isSubmitting ? (
-                            <>
-                              <Loader2 className="w-5 h-5 animate-spin" />
-                              Sending...
-                            </>
-                          ) : (
-                            <>
-                              Send Message
-                              <Send className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                            </>
-                          )}
-                        </span>
-                      </button>
-                    </motion.div>
-                  </form>
+                      <Icon className="w-3.5 h-3.5" />
+                    </a>
+                  ))}
                 </div>
               </div>
             </div>
+
+            {/* Right Form */}
+            <div className="lg:col-span-7 p-6 sm:p-9">
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                {submitStatus && (
+                  <div
+                    role="status"
+                    className="p-4 rounded-2xl bg-surface-elevated border border-strong text-xs sm:text-sm text-ink flex items-start gap-2.5"
+                  >
+                    {submitStatus.type === "success" ? (
+                      <CheckCircle2 className="w-4 h-4 text-mint flex-shrink-0 mt-0.5" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 text-ice flex-shrink-0 mt-0.5" />
+                    )}
+                    <span>{submitStatus.text}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-name"
+                      className="block font-mono text-[11px] uppercase text-ink-muted"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="Your name"
+                      className={`w-full px-4 py-3 rounded-xl bg-canvas/70 border text-ink placeholder:text-ink-muted/60 text-sm focus:outline-none transition-colors ${
+                        errors.name
+                          ? "border-red-400"
+                          : "border-hairline focus:border-strong"
+                      }`}
+                    />
+                    {errors.name && (
+                      <p className="text-xs text-red-400">{errors.name}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-email"
+                      className="block font-mono text-[11px] uppercase text-ink-muted"
+                    >
+                      Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="you@company.com"
+                      className={`w-full px-4 py-3 rounded-xl bg-canvas/70 border text-ink placeholder:text-ink-muted/60 text-sm focus:outline-none transition-colors ${
+                        errors.email
+                          ? "border-red-400"
+                          : "border-hairline focus:border-strong"
+                      }`}
+                    />
+                    {errors.email && (
+                      <p className="text-xs text-red-400">{errors.email}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="contact-subject"
+                    className="block font-mono text-[11px] uppercase text-ink-muted"
+                  >
+                    Subject
+                  </label>
+                  <input
+                    id="contact-subject"
+                    type="text"
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    placeholder="Web App, Mobile App, or AI Integration"
+                    className={`w-full px-4 py-3 rounded-xl bg-canvas/70 border text-ink placeholder:text-ink-muted/60 text-sm focus:outline-none transition-colors ${
+                      errors.subject
+                        ? "border-red-400"
+                        : "border-hairline focus:border-strong"
+                    }`}
+                  />
+                  {errors.subject && (
+                    <p className="text-xs text-red-400">{errors.subject}</p>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="contact-message"
+                    className="block font-mono text-[11px] uppercase text-ink-muted"
+                  >
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    rows={5}
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="Tell me about your project requirements, timeline, or goals..."
+                    className={`w-full px-4 py-3 rounded-xl bg-canvas/70 border text-ink placeholder:text-ink-muted/60 text-sm focus:outline-none transition-colors resize-none ${
+                      errors.message
+                        ? "border-red-400"
+                        : "border-hairline focus:border-strong"
+                    }`}
+                  />
+                  {errors.message && (
+                    <p className="text-xs text-red-400">{errors.message}</p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  data-cursor="SEND"
+                  className="group px-7 py-3.5 rounded-full font-semibold text-sm bg-lime text-[#08100D] shadow-gold hover:brightness-105 transition-all inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <SlideSwapText>Send Message</SlideSwapText>
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
           </div>
         </motion.div>
-        {/* Decorative elements at bottom */}
-        <div className="flex justify-center mt-16">
-          <motion.div
-            className="w-24 h-1 bg-gradient-to-r from-amber-400/50 to-orange-600/50 rounded-full"
-            initial={{ width: 0 }}
-            animate={controls}
-            variants={{
-              visible: { width: "6rem", transition: { duration: 1, delay: 1 } },
-            }}
-          />
-        </div>
       </div>
     </section>
-  )
+  );
 }
-
-export default Contact

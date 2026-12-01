@@ -2,56 +2,272 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom animations */
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
+:root,
+html.dark {
+  /* Organic-Tech Awwwards Dark: Deep Botanical Obsidian + Electric Acid Lime */
+  --bg-canvas: #08100d;
+  --bg-forest: #0c1a14;
+  --bg-surface: rgba(14, 24, 20, 0.72);
+  --bg-elevated: rgba(20, 34, 28, 0.86);
+  --text-primary: #f4f2eb;
+  --text-secondary: #a7b5ae;
+  --text-muted: #6c7d75;
+  --border-subtle: rgba(200, 255, 46, 0.12);
+  --border-strong: rgba(200, 255, 46, 0.45);
+  --accent-lime: #c8ff2e;
+  --gold-primary: #c8ff2e;
+  --gold-bright: #e4ff8f;
+  --gold-soft: rgba(200, 255, 46, 0.12);
+  --slate-accent: #38bdf8;
+  --accent-sage: #5eead4;
+  --ice-primary: #c8ff2e;
+  --ice-bright: #e4ff8f;
+  --grid-line: rgba(200, 255, 46, 0.042);
+  --shadow-glass: inset 0 1px 0 rgba(244, 242, 235, 0.11), 0 24px 54px -16px rgba(0, 0, 0, 0.82);
+  --shadow-gold: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 36px -6px rgba(200, 255, 46, 0.42);
+}
+
+html.light {
+  /* Editorial Warm Stone + Deep Forest Ink (Bambuk Studio Vibe) */
+  --bg-canvas: #f2efe7;
+  --bg-forest: #0d1f18;
+  --bg-surface: rgba(255, 253, 248, 0.84);
+  --bg-elevated: rgba(235, 231, 220, 0.92);
+  --text-primary: #0d1f18;
+  --text-secondary: #3e5249;
+  --text-muted: #6b7e75;
+  --border-subtle: rgba(13, 31, 24, 0.11);
+  --border-strong: rgba(20, 99, 70, 0.42);
+  --accent-lime: #c8ff2e;
+  --gold-primary: #146346;
+  --gold-bright: #0d4732;
+  --gold-soft: rgba(20, 99, 70, 0.1);
+  --slate-accent: #0d9488;
+  --accent-sage: #0f766e;
+  --ice-primary: #146346;
+  --ice-bright: #0d4732;
+  --grid-line: rgba(13, 31, 24, 0.048);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 18px 40px -14px rgba(13, 31, 24, 0.1);
+  --shadow-gold: 0 10px 26px -6px rgba(20, 99, 70, 0.28);
+}
+
+/* Lenis smooth scroll integration */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  to {
-    transform: rotate(360deg);
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 0.45s ease, color 0.35s ease;
   }
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 0.3;
-  }
+/* Subtle Organic-Tech Atmosphere Fallback behind WebGL */
+.atelier-atmosphere,
+.glacial-atmosphere {
+  background:
+    radial-gradient(ellipse 68% 50% at 80% 10%, rgba(200, 255, 46, 0.07), transparent 68%),
+    radial-gradient(ellipse 55% 44% at 14% 50%, rgba(94, 234, 212, 0.06), transparent 72%),
+    radial-gradient(ellipse 50% 42% at 80% 88%, rgba(56, 189, 248, 0.05), transparent 70%);
 }
 
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-25%);
-  }
+html.light .atelier-atmosphere,
+html.light .glacial-atmosphere {
+  background:
+    radial-gradient(ellipse 65% 48% at 78% 12%, rgba(200, 255, 46, 0.16), transparent 68%),
+    radial-gradient(ellipse 55% 44% at 12% 52%, rgba(20, 99, 70, 0.08), transparent 72%);
 }
 
-.animate-spin-slow {
-  animation: spin 8s linear infinite;
+/* Crisp Architectural Grid Mask */
+.atelier-grid-mask,
+.ice-grid-mask {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 84% 66% at 50% 26%, #000 28%, transparent 95%);
 }
 
-.animate-pulse-slow {
-  animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+/* Subtle Editorial Film Grain Overlay */
+.editorial-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+  opacity: 0.22;
+  pointer-events: none;
 }
 
-.animate-bounce-slow {
-  animation: bounce 2s infinite;
+/* Sculpted Glass Editorial Card */
+.atelier-card,
+.ice-card {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
 }
 
-@keyframes float {
+.atelier-card::before,
+.ice-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 255, 46, 0.36), transparent);
+  pointer-events: none;
+}
+
+html.light .atelier-card::before,
+html.light .ice-card::before {
+  background: linear-gradient(90deg, transparent, rgba(20, 99, 70, 0.25), transparent);
+}
+
+.atelier-card:hover,
+.ice-card:hover {
+  border-color: var(--border-strong);
+}
+
+/* Signature Electric Lime / Forest Editorial Gradient Text */
+.gold-gradient-text,
+.ice-gradient-text {
+  background: linear-gradient(120deg, #f4f2eb 0%, #e4ff8f 48%, #c8ff2e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.light .gold-gradient-text,
+html.light .ice-gradient-text {
+  background: linear-gradient(120deg, #0d1f18 0%, #146346 52%, #0d9488 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Masked line-by-line editorial reveal helper */
+.line-mask {
+  overflow: clip;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+/* Infinite Kinetic Marquee */
+@keyframes marquee-left {
   0% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(100px, 50px);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translate(-100px, -50px);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 34s linear infinite;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 38s linear infinite;
+}
+
+.animate-marquee-left:hover,
+.animate-marquee-right:hover {
+  animation-play-state: paused;
+}
+
+/* 3D Ring Perspective Utilities */
+.ring-perspective {
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+}
+
+.ring-stage-3d {
+  transform-style: preserve-3d;
+}
+
+/* Custom Editorial Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(200, 255, 46, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 255, 46, 0.56);
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: rgba(20, 99, 70, 0.28);
+}
+
+/* Hide native OS cursor on desktop when CustomCursor is active */
+@media (min-width: 1024px) and (pointer: fine) {
+  html.hide-native-cursor,
+  html.hide-native-cursor *,
+  html.hide-native-cursor *::before,
+  html.hide-native-cursor *::after {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

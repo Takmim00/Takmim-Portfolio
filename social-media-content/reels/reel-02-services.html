@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurevian - Services Showcase</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a; font-family: 'Space Grotesk', sans-serif;
+    display: flex; justify-content: center; align-items: center;
+    width: 100vw; height: 100vh; overflow: hidden; color: #fff;
+  }
+  .container {
+    width: 1080px; height: 1920px;
+    transform: scale(calc(min(100vw / 1080, 100vh / 1920)));
+    background: #0a0a0a; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+  }
+  /* Animated mesh gradient */
+  .mesh { position: absolute; inset: 0; opacity: 0.4; }
+  .mesh-orb { position: absolute; border-radius: 50%; filter: blur(150px); }
+  .mesh-orb:nth-child(1) { width: 600px; height: 600px; background: #6366f1; top: -10%; left: -20%; animation: meshMove1 15s ease-in-out infinite; }
+  .mesh-orb:nth-child(2) { width: 500px; height: 500px; background: #8b5cf6; bottom: -10%; right: -15%; animation: meshMove2 12s ease-in-out infinite; }
+  .mesh-orb:nth-child(3) { width: 400px; height: 400px; background: #22d3ee; top: 40%; left: 50%; animation: meshMove1 18s ease-in-out infinite reverse; }
+  @keyframes meshMove1 { 0%,100%{transform:translate(0,0)} 33%{transform:translate(100px,50px)} 66%{transform:translate(-50px,100px)} }
+  @keyframes meshMove2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-80px,-60px)} }
+
+  /* Title */
+  .title {
+    font-size: 72px; font-weight: 700; position: relative; z-index: 2;
+    opacity: 0; transform: translateY(40px);
+    animation: slideUp 0.8s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .title span { background: linear-gradient(135deg, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+
+  /* Service cards container */
+  .cards-area {
+    position: relative; z-index: 2; width: 800px; height: 350px;
+    margin-top: 80px; perspective: 1000px;
+  }
+  .card {
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px; padding: 50px;
+    display: flex; flex-direction: column; justify-content: center;
+    opacity: 0; transform: translateX(100px);
+  }
+  .card-icon { font-size: 56px; margin-bottom: 20px; }
+  .card-title { font-size: 42px; font-weight: 600; margin-bottom: 12px; }
+  .card-desc { font-size: 26px; font-weight: 300; color: rgba(255,255,255,0.6); line-height: 1.4; }
+
+  .card:nth-child(1) { animation: cardIn 0.6s 2s forwards, cardOut 0.5s 3.3s forwards; }
+  .card:nth-child(2) { animation: cardIn 0.6s 3.5s forwards, cardOut 0.5s 4.8s forwards; }
+  .card:nth-child(3) { animation: cardIn 0.6s 5s forwards, cardOut 0.5s 6.3s forwards; }
+  .card:nth-child(4) { animation: cardIn 0.6s 6.5s forwards, cardOut 0.5s 7.8s forwards; }
+  .card:nth-child(5) { animation: cardIn 0.6s 8s forwards, cardOut 0.5s 9.3s forwards; }
+  .card:nth-child(6) { animation: cardIn 0.6s 9.5s forwards, cardOut 0.5s 10.8s forwards; }
+
+  @keyframes cardIn { to { opacity: 1; transform: translateX(0); } }
+  @keyframes cardOut { to { opacity: 0; transform: translateX(-100px); } }
+
+  /* Bottom CTA */
+  .cta {
+    position: absolute; bottom: 200px; z-index: 2;
+    text-align: center; opacity: 0;
+    animation: fadeUp 0.8s 11s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .cta-logo {
+    font-size: 56px; font-weight: 700; letter-spacing: 6px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+  }
+  .cta-text { font-size: 30px; font-weight: 300; color: rgba(255,255,255,0.6); }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(-10px); } }
+
+  /* Progress bar */
+  .progress-track {
+    position: absolute; bottom: 100px; width: 600px; height: 3px;
+    background: rgba(255,255,255,0.1); border-radius: 3px; z-index: 2;
+  }
+  .progress-bar {
+    height: 100%; width: 0; border-radius: 3px;
+    background: linear-gradient(90deg, #6366f1, #22d3ee);
+    animation: progress 12s 0.5s linear forwards;
+  }
+  @keyframes progress { to { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="mesh">
+    <div class="mesh-orb"></div>
+    <div class="mesh-orb"></div>
+    <div class="mesh-orb"></div>
+  </div>
+  <div class="title"><span>What We Build</span></div>
+  <div class="cards-area">
+    <div class="card">
+      <div class="card-icon">🎨</div>
+      <div class="card-title">Brand Identity</div>
+      <div class="card-desc">Visual identities that align with your voice and make lasting impressions.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💻</div>
+      <div class="card-title">Web Development</div>
+      <div class="card-desc">High-performance websites and apps built to grow with you.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <div class="card-title">AI Automation</div>
+      <div class="card-desc">Smart systems that save time & improve business workflows.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚀</div>
+      <div class="card-title">SaaS Development</div>
+      <div class="card-desc">Scalable platforms with clean UX & strong architecture.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Digital Marketing</div>
+      <div class="card-desc">Data-driven campaigns that attract, engage, and convert.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <div class="card-title">LLM Integration</div>
+      <div class="card-desc">GPT-4, Claude & custom language models in your apps.</div>
+    </div>
+  </div>
+  <div class="cta">
+    <div class="cta-logo">AUREVIAN</div>
+    <div class="cta-text">Let's build something intelligent.</div>
+  </div>
+  <div class="progress-track"><div class="progress-bar"></div></div>
+</div>
+</body>
+</html>

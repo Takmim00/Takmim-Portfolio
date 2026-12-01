@@ -1,3 +1,5 @@
+"use client";
+
 import { Save, Upload } from "lucide-react"
 import { useRef, useState } from "react"
 import { toast, ToastContainer } from "react-toastify"
