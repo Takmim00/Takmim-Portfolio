@@ -46,7 +46,9 @@ export const metadata = {
   description:
     "Full-Stack Developer with 4+ years of experience building modern, scalable, and AI-powered Web & Mobile applications with clean UI/UX and strong architecture.",
   icons: {
-    icon: "/logo.png",
+    icon: "/favicon-mt.png",
+    shortcut: "/favicon-mt.png",
+    apple: "/favicon-mt.png",
   },
   openGraph: {
     title: "A S M Maghferat Takmim — Full-Stack Web, Mobile & AI Developer",
