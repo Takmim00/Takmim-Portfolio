@@ -1,11 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
-import {
-  defaultPortfolioData,
-  getPortfolioData,
-  savePortfolioData,
-} from "../utils/portfolioData";
+import { createContext, useContext, useEffect, useState } from "react";
+import { getPortfolioData, savePortfolioData } from "../utils/portfolioData";
 
 const PortfolioContext = createContext();
 
@@ -18,28 +14,22 @@ export const usePortfolio = () => {
 };
 
 export const PortfolioProvider = ({ children }) => {
-  const [portfolioData, setPortfolioData] = useState(defaultPortfolioData);
+  const [portfolioData, setPortfolioData] = useState(getPortfolioData());
   const [isLoading, setIsLoading] = useState(false);
-  const isDirtyRef = useRef(false);
 
   useEffect(() => {
-    const stored = getPortfolioData();
-    if (stored !== defaultPortfolioData) {
-      setPortfolioData(stored);
-    }
+    // Sync with localStorage on client mount
+    setPortfolioData(getPortfolioData());
   }, []);
 
-  // Only persist to localStorage when user actually modifies data in Admin
+  // Save to localStorage whenever data changes
   useEffect(() => {
-    if (isDirtyRef.current) {
-      savePortfolioData(portfolioData);
-    }
+    savePortfolioData(portfolioData);
   }, [portfolioData]);
 
   const updateSection = (section, data) => {
     setIsLoading(true);
     try {
-      isDirtyRef.current = true;
       setPortfolioData((prev) => ({
         ...prev,
         [section]: data,
@@ -62,7 +52,6 @@ export const PortfolioProvider = ({ children }) => {
   const updateFooter = (data) => updateSection("footer", data);
 
   const addProject = (project) => {
-    isDirtyRef.current = true;
     const newProject = {
       ...project,
       id: Date.now(),
@@ -74,7 +63,6 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const updateProject = (id, updatedProject) => {
-    isDirtyRef.current = true;
     setPortfolioData((prev) => ({
       ...prev,
       projects: prev.projects.map((p) => (p.id === id ? { ...p, ...updatedProject } : p)),
@@ -82,7 +70,6 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const deleteProject = (id) => {
-    isDirtyRef.current = true;
     setPortfolioData((prev) => ({
       ...prev,
       projects: prev.projects.filter((p) => p.id !== id),
@@ -90,7 +77,6 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const addSkill = (skill) => {
-    isDirtyRef.current = true;
     const newSkill = {
       ...skill,
       id: Date.now(),
@@ -102,7 +88,6 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const updateSkill = (id, updatedSkill) => {
-    isDirtyRef.current = true;
     setPortfolioData((prev) => ({
       ...prev,
       skills: prev.skills.map((s) => (s.id === id ? { ...s, ...updatedSkill } : s)),
@@ -110,7 +95,6 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const deleteSkill = (id) => {
-    isDirtyRef.current = true;
     setPortfolioData((prev) => ({
       ...prev,
       skills: prev.skills.filter((s) => s.id !== id),

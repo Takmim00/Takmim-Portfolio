@@ -14,14 +14,13 @@ export default function BackgroundStageLoader() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    // Defer WebGL & cursor mount until after initial paint & hydration settle
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(() => setReady(true), {
-        timeout: 900,
+        timeout: 250,
       });
       return () => window.cancelIdleCallback(id);
     }
-    const timer = setTimeout(() => setReady(true), 350);
+    const timer = setTimeout(() => setReady(true), 60);
     return () => clearTimeout(timer);
   }, []);
 
