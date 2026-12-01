@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Instrument_Serif, Syne } from "next/font/google";
 import { PortfolioProvider } from "../context/PortfolioContext";
 import { StudioThemeProvider } from "../context/ThemeContext";
+import PortfolioShell from "../component/PortfolioShell";
 
 const syne = Syne({
   subsets: ["latin"],
@@ -80,7 +81,9 @@ export default function RootLayout({ children }) {
       </head>
       <body className="bg-canvas text-ink antialiased min-h-screen relative selection:bg-gold selection:text-[#080A0F] font-sans">
         <StudioThemeProvider>
-          <PortfolioProvider>{children}</PortfolioProvider>
+          <PortfolioProvider>
+            <PortfolioShell>{children}</PortfolioShell>
+          </PortfolioProvider>
         </StudioThemeProvider>
       </body>
     </html>
