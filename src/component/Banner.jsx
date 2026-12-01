@@ -325,9 +325,9 @@ export default function Banner() {
           {/* Right Column (5 cols): Interactive Parallax Studio Portrait */}
           <motion.div
             ref={portraitRef}
-            initial={{ opacity: 0, scale: 0.94, y: 28 }}
+            initial={{ opacity: 1, scale: 0.98, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5 flex justify-center lg:justify-end will-change-transform"
           >
             <div

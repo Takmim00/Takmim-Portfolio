@@ -27,21 +27,16 @@ export default function SitePreloader() {
     const columns = colsRef.current.filter(Boolean);
     if (!liftEl || !slideEl || !textLayerEl || columns.length === 0) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     const ctx = gsap.context(() => {
-      // Park all 5 columns cleanly above viewport top (no Tailwind transform conflict!)
       gsap.set(columns, { yPercent: -100, opacity: 1 });
       gsap.set(liftEl, { y: 175 });
 
-      // Continuous horizontal sloshing wave crest
       const waveLoop = gsap.fromTo(
         slideEl,
         { x: 0 },
         {
           x: -300,
-          duration: 1.05,
+          duration: 0.9,
           repeat: -1,
           ease: "none",
         }
@@ -50,39 +45,33 @@ export default function SitePreloader() {
       const tl = gsap.timeline({
         onComplete: () => {
           waveLoop.kill();
-          document.body.style.overflow = prevOverflow;
           setVisible(false);
         },
       });
 
-      // Phase 1: Sloshing liquid wave rises bottom-to-top inside "TAKMIM"
+      // Snappy ~2.0s liquid fill + 5-column curtain reveal (keeps LCP & Speed Index fast)
       tl.to(liftEl, {
         y: -18,
-        duration: 1.55,
+        duration: 0.95,
         ease: "power2.inOut",
       })
-        // Brief confident hold at 100% solid fill
-        .to({}, { duration: 0.22 })
-        // Phase 2: 5 vertical emerald columns drop down in left-to-right stagger
+        .to({}, { duration: 0.12 })
         .to(columns, {
           yPercent: 0,
-          duration: 0.72,
-          stagger: 0.085,
+          duration: 0.45,
+          stagger: 0.055,
           ease: "power3.inOut",
         })
-        // Hide the preloader backdrop ONLY after all 5 columns fully cover the screen
         .set(textLayerEl, { display: "none" })
-        // Phase 3: Same 5 columns continue downward off-screen to reveal homepage cleanly
         .to(columns, {
           yPercent: 100,
-          duration: 0.72,
-          stagger: 0.085,
+          duration: 0.45,
+          stagger: 0.055,
           ease: "power3.inOut",
         });
     }, overlayRef);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
       ctx.revert();
     };
   }, []);
@@ -107,10 +96,12 @@ export default function SitePreloader() {
         }}
         className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6"
       >
-        <div className="absolute w-[420px] h-[220px] rounded-full bg-[#C8FF2E]/10 blur-[120px] pointer-events-none" />
+        <div className="absolute w-[420px] h-[220px] rounded-full bg-[#C8FF2E]/10 blur-[100px] pointer-events-none" />
 
         <div className="relative z-10 w-full max-w-[1100px] flex flex-col items-center gap-4 sm:gap-5">
           <svg
+            width="1200"
+            height="200"
             viewBox="0 0 1200 200"
             className="w-full max-w-[980px] h-auto overflow-visible"
             role="img"
@@ -185,11 +176,12 @@ export default function SitePreloader() {
               colsRef.current[idx] = el;
             }}
             style={{
+              transform: "translate3d(0, -100%, 0)",
               background:
                 "linear-gradient(180deg, #166547 0%, #0D3A2A 48%, #07140F 100%)",
               boxShadow: "0 20px 45px rgba(0, 0, 0, 0.65)",
             }}
-            className="w-1/5 h-full opacity-0 border-r border-[#C8FF2E]/10 last:border-r-0 relative"
+            className="w-1/5 h-full opacity-0 border-r border-[#C8FF2E]/10 last:border-r-0 relative will-change-transform"
           >
             <div className="absolute bottom-0 inset-x-0 h-[3px] bg-[#C8FF2E]/70" />
           </div>

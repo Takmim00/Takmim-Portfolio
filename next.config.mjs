@@ -4,7 +4,7 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   experimental: {
-    optimizePackageImports: ["lucide-react", "react-icons", "framer-motion"],
+    optimizePackageImports: ["lucide-react", "react-icons", "framer-motion", "gsap"],
   },
   images: {
     formats: ["image/avif", "image/webp"],
