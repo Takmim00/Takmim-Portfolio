@@ -78,11 +78,10 @@ export default function Contact() {
     if (!validateForm()) return;
     setIsSubmitting(true);
     try {
-      const serviceId = "service_e9iqelg";
+      const serviceId = "service_gljyu9l";
       const templateId = "template_ecf26bv";
       const publicKey = "_FMPfnej307GndFRC";
 
-      const enhancedMessage = `Subject: ${formData.subject}\n\n${formData.message}`;
       await emailjs.send(
         serviceId,
         templateId,
@@ -93,7 +92,7 @@ export default function Contact() {
           from_email: formData.email,
           to_email: emailAddress,
           subject: formData.subject,
-          message: enhancedMessage,
+          message: formData.message,
           reply_to: formData.email,
         },
         { publicKey }
