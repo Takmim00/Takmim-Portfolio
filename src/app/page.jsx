@@ -7,32 +7,43 @@ import Contact from "../component/Contact";
 import Footer from "../component/Footer";
 import ScrollProgress from "../component/ScrollProgress";
 import BackgroundStageLoader from "../component/BackgroundStageLoader";
+import SmoothScrollProvider from "../component/SmoothScrollProvider";
+import SitePreloader from "../component/SitePreloader";
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-screen bg-canvas text-ink relative overflow-x-hidden">
-      {/* Deferred Non-Blocking 3D Ice Architecture + Corner Rive Ambient Background */}
-      <BackgroundStageLoader />
+    <SmoothScrollProvider>
+      <SitePreloader />
+      <div className="flex flex-col min-h-screen bg-canvas atelier-atmosphere text-ink relative overflow-x-clip">
+        {/* Scroll-Scrubbed Living GLSL WebGL Fluid + Depth Particle Stage & Custom Cursor */}
+        <BackgroundStageLoader />
 
-      {/* Hairline Ice Scroll Progress */}
-      <ScrollProgress />
+        {/* Subtle Editorial Grain */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-[1] editorial-grain"
+        />
 
-      {/* Clean Floating Frosted-Ice Navbar */}
-      <Navbar />
+        {/* Hairline Electric-Lime Scroll Progress */}
+        <ScrollProgress />
 
-      <main className="relative z-10 flex-grow">
-        <div id="banner">
-          <Banner />
+        {/* Smart Collapsing Editorial Navbar */}
+        <Navbar />
+
+        <main className="relative z-10 flex-grow">
+          <div id="banner">
+            <Banner />
+          </div>
+          <AboutMe />
+          <Skill />
+          <Project />
+          <Contact />
+        </main>
+
+        <div className="relative z-10">
+          <Footer />
         </div>
-        <AboutMe />
-        <Skill />
-        <Project />
-        <Contact />
-      </main>
-
-      <div className="relative z-10">
-        <Footer />
       </div>
-    </div>
+    </SmoothScrollProvider>
   );
 }

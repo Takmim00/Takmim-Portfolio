@@ -98,11 +98,10 @@ export function GlyphScrambleText({
 
 /**
  * ScrollLitParagraph
- * Scroll-scrubbed word illumination: each word transitions from muted steel
- * to crisp ice-white as the user reads down the page.
+ * Scroll-scrubbed word illumination.
  */
 function LitWord({ word, progress, range }) {
-  const opacity = useTransform(progress, range, [0.24, 1]);
+  const opacity = useTransform(progress, range, [0.64, 1]);
   return (
     <motion.span style={{ opacity }} className="inline-block mr-[0.28em]">
       {word}
@@ -154,5 +153,40 @@ export function SlideSwapText({ children, className = "" }) {
         {children}
       </span>
     </span>
+  );
+}
+
+/**
+ * IceSpotlightCard
+ * Senior UI/UX frosted card with cursor-tracked radial ice sheen.
+ */
+export function IceSpotlightCard({ children, className = "" }) {
+  const [pos, setPos] = useState({ x: 0, y: 0, opacity: 0 });
+
+  const handleMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setPos({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      opacity: 1,
+    });
+  };
+
+  return (
+    <div
+      onMouseMove={handleMove}
+      onMouseLeave={() => setPos((p) => ({ ...p, opacity: 0 }))}
+      className={`ice-card overflow-hidden ${className}`}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          opacity: pos.opacity,
+          background: `radial-gradient(380px circle at ${pos.x}px ${pos.y}px, rgba(200, 255, 46, 0.13), transparent 70%)`,
+        }}
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+      />
+      <div className="relative z-10 h-full">{children}</div>
+    </div>
   );
 }

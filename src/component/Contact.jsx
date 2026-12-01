@@ -23,7 +23,7 @@ import {
   FaXTwitter,
 } from "react-icons/fa6";
 import { usePortfolio } from "../context/PortfolioContext";
-import { SplitWordsReveal, SlideSwapText } from "./KineticText";
+import { SlideSwapText } from "./KineticText";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -121,16 +121,19 @@ export default function Contact() {
   ].filter((i) => i.href);
 
   return (
-    <section id="contact" className="py-24 sm:py-28 relative">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 space-y-12">
+    <section id="contact" className="py-14 sm:py-20 relative">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 md:px-10 space-y-12">
         <div className="space-y-3 max-w-2xl">
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-ice">
+          <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold">
             04 // CONTACT
           </span>
-          <SplitWordsReveal
-            text="Let's turn your vision into a high-performance digital product."
-            className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-ink leading-[1.1]"
-          />
+          <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-ink leading-[1.08]">
+            Let&apos;s turn your{" "}
+            <span className="font-serif italic font-normal text-gold tracking-normal">
+              vision
+            </span>{" "}
+            into a high-performance digital product.
+          </h2>
         </div>
 
         <motion.div
@@ -367,7 +370,8 @@ export default function Contact() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="group px-7 py-3.5 rounded-full font-semibold text-sm bg-ice text-[#06090E] shadow-ice hover:brightness-105 transition-all inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+                  data-cursor="SEND"
+                  className="group px-7 py-3.5 rounded-full font-semibold text-sm bg-lime text-[#08100D] shadow-gold hover:brightness-105 transition-all inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>

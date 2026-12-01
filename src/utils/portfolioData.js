@@ -11,9 +11,9 @@ export const defaultPortfolioData = {
     ],
     bio: "Full-Stack Developer with 4+ years of experience building modern, scalable, and AI-powered Web & Mobile applications that deliver clean UI/UX, strong architecture, and reliable performance.",
     experience: "4+ Years",
-    profileImage: "/assets/Takmim (2).jpg",
+    profileImage: "/assets/takmim-studio.jpg",
     resume: "/assets/My_Resume.pdf",
-    logo: "/assets/logo.png",
+    logo: "/logo.png",
   },
   contact: {
     email: "takmimm@gmail.com",
@@ -268,7 +268,7 @@ export const defaultPortfolioData = {
   },
 };
 
-const STORAGE_KEY = "takmim_portfolio_v3";
+const STORAGE_KEY = "takmim_portfolio_v4";
 
 export const getPortfolioData = () => {
   if (typeof window === "undefined") {

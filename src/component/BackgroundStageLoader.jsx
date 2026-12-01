@@ -3,13 +3,12 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 
-const AmbientIce3DBackground = dynamic(
-  () => import("./AmbientIce3DBackground"),
+const LivingScrollBackground = dynamic(
+  () => import("./LivingScrollBackground"),
   { ssr: false }
 );
-const CornerRiveAmbient = dynamic(() => import("./CornerRiveAmbient"), {
-  ssr: false,
-});
+
+const CustomCursor = dynamic(() => import("./CustomCursor"), { ssr: false });
 
 export default function BackgroundStageLoader() {
   const [ready, setReady] = useState(false);
@@ -17,11 +16,11 @@ export default function BackgroundStageLoader() {
   useEffect(() => {
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(() => setReady(true), {
-        timeout: 600,
+        timeout: 250,
       });
       return () => window.cancelIdleCallback(id);
     }
-    const timer = setTimeout(() => setReady(true), 120);
+    const timer = setTimeout(() => setReady(true), 60);
     return () => clearTimeout(timer);
   }, []);
 
@@ -29,8 +28,8 @@ export default function BackgroundStageLoader() {
 
   return (
     <>
-      <AmbientIce3DBackground />
-      <CornerRiveAmbient />
+      <LivingScrollBackground />
+      <CustomCursor />
     </>
   );
 }
