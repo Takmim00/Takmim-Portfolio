@@ -138,8 +138,8 @@ export default function Skill() {
           </div>
         )}
 
-        {/* Sculpted Editorial Capability Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {/* Sculpted Editorial Capability Grid (Compact 3-col Icons on Mobile, Full Cards on Desktop) */}
+        <div className="grid grid-cols-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {filteredSkills.map((skill, index) => {
             const Icon = getIconForSkill(skill.name);
             return (
@@ -152,22 +152,25 @@ export default function Skill() {
                 whileHover={{ y: -5 }}
                 className="group"
               >
-                <IceSpotlightCard className="rounded-2xl p-5 h-full flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                <IceSpotlightCard className="rounded-2xl p-3 sm:p-5 h-full flex flex-col justify-center sm:justify-between">
+                  <div
+                    title={skill.name}
+                    className="flex flex-col items-center sm:items-stretch text-center sm:text-left gap-2 sm:gap-4"
+                  >
+                    <div className="flex items-center justify-center sm:justify-between w-full">
                       <div className="w-11 h-11 rounded-xl bg-surface-elevated border border-hairline group-hover:border-strong group-hover:bg-lime group-hover:text-[#08100D] flex items-center justify-center text-xl text-gold transition-all duration-300">
-                        <Icon />
+                        <Icon aria-label={skill.name} />
                       </div>
-                      <span className="font-mono text-[10px] uppercase px-2.5 py-1 rounded-full bg-surface-elevated text-ink-muted border border-hairline">
+                      <span className="hidden sm:inline-block font-mono text-[10px] uppercase px-2.5 py-1 rounded-full bg-surface-elevated text-ink-muted border border-hairline">
                         {skill.category || "stack"}
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
-                      <h3 className="font-display text-base font-bold text-ink group-hover:text-gold transition-colors">
+                      <h3 className="font-display text-[11px] sm:text-base font-bold text-ink group-hover:text-gold transition-colors leading-tight">
                         {skill.name}
                       </h3>
-                      <p className="text-xs text-ink-secondary leading-relaxed">
+                      <p className="hidden sm:block text-xs text-ink-secondary leading-relaxed">
                         {skill.description ||
                           "Production full-stack architecture"}
                       </p>

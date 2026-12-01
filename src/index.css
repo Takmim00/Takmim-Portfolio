@@ -245,6 +245,16 @@ html.light ::-webkit-scrollbar-thumb {
   background: rgba(20, 99, 70, 0.28);
 }
 
+/* Keep browser autofill inputs crisp and legible in Dark & Light themes */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--text-primary) !important;
+  -webkit-box-shadow: 0 0 0px 1000px var(--bg-canvas) inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 /* Hide native OS cursor on desktop when CustomCursor is active */
 @media (min-width: 1024px) and (pointer: fine) {
   html.hide-native-cursor,

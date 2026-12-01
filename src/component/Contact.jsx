@@ -87,13 +87,16 @@ export default function Contact() {
         serviceId,
         templateId,
         {
+          name: formData.name,
+          email: formData.email,
           from_name: formData.name,
           from_email: formData.email,
+          to_email: emailAddress,
           subject: formData.subject,
           message: enhancedMessage,
           reply_to: formData.email,
         },
-        publicKey
+        { publicKey }
       );
       setSubmitStatus({
         type: "success",
@@ -101,11 +104,46 @@ export default function Contact() {
       });
       setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (error) {
-      console.error("Failed to send email:", error);
-      setSubmitStatus({
-        type: "error",
-        text: `Failed to send right now. Please email directly at ${emailAddress}.`,
-      });
+      console.warn(
+        "EmailJS failed, attempting fallback delivery:",
+        error?.status,
+        error?.text || error
+      );
+      try {
+        const res = await fetch(
+          `https://formsubmit.co/ajax/${encodeURIComponent(emailAddress)}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              name: formData.name,
+              email: formData.email,
+              _subject: `[Portfolio] ${formData.subject}`,
+              message: formData.message,
+              _replyto: formData.email,
+            }),
+          }
+        );
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && (data.success === "true" || data.success === true)) {
+          setSubmitStatus({
+            type: "success",
+            text: "Message sent successfully. I will get back to you shortly.",
+          });
+          setFormData({ name: "", email: "", subject: "", message: "" });
+          return;
+        }
+        throw new Error(data.message || "Fallback delivery failed");
+      } catch (fallbackErr) {
+        console.error("Failed to send email:", fallbackErr);
+        setSubmitStatus({
+          type: "error",
+          text: `Failed to send right now. Please email directly at ${emailAddress}.`,
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -269,7 +307,7 @@ export default function Contact() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-name"
-                      className="block font-mono text-[11px] uppercase text-ink-muted"
+                      className="block font-mono text-xs font-semibold uppercase tracking-wider text-ink-secondary"
                     >
                       Name
                     </label>
@@ -280,10 +318,10 @@ export default function Contact() {
                       value={formData.name}
                       onChange={handleChange}
                       placeholder="Your name"
-                      className={`w-full px-4 py-3 rounded-xl bg-canvas/70 border text-ink placeholder:text-ink-muted/60 text-sm focus:outline-none transition-colors ${
+                      className={`w-full px-4 py-3 rounded-xl bg-white dark:bg-[#0C1914] border text-[#0D1F18] dark:text-[#F4F2EB] font-medium caret-[#146346] dark:caret-[#C8FF2E] placeholder:text-[#52665D] dark:placeholder:text-[#8BA096] text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 transition-colors ${
                         errors.name
                           ? "border-red-400"
-                          : "border-hairline focus:border-strong"
+                          : "border-[#0D1F18]/20 dark:border-[#C8FF2E]/30 focus:border-gold"
                       }`}
                     />
                     {errors.name && (
@@ -294,7 +332,7 @@ export default function Contact() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-email"
-                      className="block font-mono text-[11px] uppercase text-ink-muted"
+                      className="block font-mono text-xs font-semibold uppercase tracking-wider text-ink-secondary"
                     >
                       Email
                     </label>
@@ -305,10 +343,10 @@ export default function Contact() {
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="you@company.com"
-                      className={`w-full px-4 py-3 rounded-xl bg-canvas/70 border text-ink placeholder:text-ink-muted/60 text-sm focus:outline-none transition-colors ${
+                      className={`w-full px-4 py-3 rounded-xl bg-white dark:bg-[#0C1914] border text-[#0D1F18] dark:text-[#F4F2EB] font-medium caret-[#146346] dark:caret-[#C8FF2E] placeholder:text-[#52665D] dark:placeholder:text-[#8BA096] text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 transition-colors ${
                         errors.email
                           ? "border-red-400"
-                          : "border-hairline focus:border-strong"
+                          : "border-[#0D1F18]/20 dark:border-[#C8FF2E]/30 focus:border-gold"
                       }`}
                     />
                     {errors.email && (
@@ -320,7 +358,7 @@ export default function Contact() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="contact-subject"
-                    className="block font-mono text-[11px] uppercase text-ink-muted"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-ink-secondary"
                   >
                     Subject
                   </label>
@@ -331,10 +369,10 @@ export default function Contact() {
                     value={formData.subject}
                     onChange={handleChange}
                     placeholder="Web App, Mobile App, or AI Integration"
-                    className={`w-full px-4 py-3 rounded-xl bg-canvas/70 border text-ink placeholder:text-ink-muted/60 text-sm focus:outline-none transition-colors ${
+                    className={`w-full px-4 py-3 rounded-xl bg-white dark:bg-[#0C1914] border text-[#0D1F18] dark:text-[#F4F2EB] font-medium caret-[#146346] dark:caret-[#C8FF2E] placeholder:text-[#52665D] dark:placeholder:text-[#8BA096] text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 transition-colors ${
                       errors.subject
                         ? "border-red-400"
-                        : "border-hairline focus:border-strong"
+                        : "border-[#0D1F18]/20 dark:border-[#C8FF2E]/30 focus:border-gold"
                     }`}
                   />
                   {errors.subject && (
@@ -345,7 +383,7 @@ export default function Contact() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="contact-message"
-                    className="block font-mono text-[11px] uppercase text-ink-muted"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-ink-secondary"
                   >
                     Message
                   </label>
@@ -356,10 +394,10 @@ export default function Contact() {
                     value={formData.message}
                     onChange={handleChange}
                     placeholder="Tell me about your project requirements, timeline, or goals..."
-                    className={`w-full px-4 py-3 rounded-xl bg-canvas/70 border text-ink placeholder:text-ink-muted/60 text-sm focus:outline-none transition-colors resize-none ${
+                    className={`w-full px-4 py-3 rounded-xl bg-white dark:bg-[#0C1914] border text-[#0D1F18] dark:text-[#F4F2EB] font-medium caret-[#146346] dark:caret-[#C8FF2E] placeholder:text-[#52665D] dark:placeholder:text-[#8BA096] text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 transition-colors resize-none ${
                       errors.message
                         ? "border-red-400"
-                        : "border-hairline focus:border-strong"
+                        : "border-[#0D1F18]/20 dark:border-[#C8FF2E]/30 focus:border-gold"
                     }`}
                   />
                   {errors.message && (

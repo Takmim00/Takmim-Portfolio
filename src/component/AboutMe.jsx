@@ -193,7 +193,11 @@ export default function AboutMe() {
                   className="absolute inset-0 will-change-transform"
                 >
                   <Image
-                    src={about.image || "/assets/coding.jpg"}
+                    src={
+                      about.image && about.image !== "/assets/coding.jpg"
+                        ? about.image
+                        : "/assets/studio-craft.jpg"
+                    }
                     alt="Engineering Workspace"
                     fill
                     sizes="(max-width: 1024px) 100vw, 40vw"

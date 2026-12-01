@@ -32,7 +32,7 @@ export const defaultPortfolioData = {
   about: {
     description:
       "Full-Stack Developer with 4+ years of experience building modern, scalable, and AI-powered Web & Mobile applications. I specialize in building full-stack web and mobile solutions using modern frameworks and scalable backend technologies, combined with AI integrations, chatbots, automation, and machine learning models. I create fast, secure, and user-friendly mobile apps, AI-powered systems, and custom business websites that deliver clean UI/UX, strong architecture and reliable performance. My goal is to turn your ideas into powerful digital products.",
-    image: "/assets/coding.jpg",
+    image: "/assets/studio-craft.jpg",
   },
   skills: [
     {
