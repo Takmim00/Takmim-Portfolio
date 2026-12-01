@@ -121,9 +121,10 @@ export default function Contact() {
             body: JSON.stringify({
               name: formData.name,
               email: formData.email,
-              _subject: `[Portfolio] ${formData.subject}`,
+              _subject: `[Portfolio Inquiry] ${formData.subject}`,
               message: formData.message,
               _replyto: formData.email,
+              _template: "box",
             }),
           }
         );
