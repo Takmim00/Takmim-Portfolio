@@ -1,9 +1,16 @@
 import "../index.css";
 import localFont from "next/font/local";
-import { Instrument_Serif, Syne } from "next/font/google";
+import { Instrument_Serif, Syne, Unbounded } from "next/font/google";
 import { PortfolioProvider } from "../context/PortfolioContext";
 import { StudioThemeProvider } from "../context/ThemeContext";
 import PortfolioShell from "../component/PortfolioShell";
+
+const preloaderFont = Unbounded({
+  subsets: ["latin"],
+  weight: ["800", "900"],
+  variable: "--font-preloader",
+  display: "swap",
+});
 
 const syne = Syne({
   subsets: ["latin"],
@@ -63,7 +70,7 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`dark ${syne.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${preloaderFont.variable} ${syne.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script
