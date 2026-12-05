@@ -68,6 +68,8 @@ export default function LanyardIDCard({
   useEffect(() => {
     let rafId;
     let lastTime = performance.now();
+    let isInView = true;
+    let isSettled = false;
 
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -78,6 +80,21 @@ export default function LanyardIDCard({
       p.y = 0;
       p.vx = 0;
       p.rotZ = 0;
+    }
+
+    // Pause physics updates when the hero card is scrolled off-screen
+    let observer;
+    if (typeof IntersectionObserver !== "undefined" && containerRef.current) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isInView = entry.isIntersecting;
+          if (isInView) {
+            lastTime = performance.now();
+          }
+        },
+        { threshold: 0 }
+      );
+      observer.observe(containerRef.current);
     }
 
     const updateDOM = (p) => {
@@ -130,12 +147,16 @@ export default function LanyardIDCard({
     };
 
     const tick = (now) => {
+      rafId = requestAnimationFrame(tick);
+      if (!isInView || document.hidden) return;
+
       const dt = Math.min((now - lastTime) / 1000, 0.033); // cap dt for tab switches
       lastTime = now;
       const step = dt * 60; // normalized to 60fps
       const p = physicsRef.current;
 
       if (p.dragging) {
+        isSettled = false;
         // Elastic follow toward pointer target
         const follow = Math.min(1, 0.32 * step);
         const prevX = p.x;
@@ -163,6 +184,41 @@ export default function LanyardIDCard({
         p.rotX += (targetX - p.rotX) * Math.min(1, 0.18 * step);
         p.vRotX = 0;
       } else {
+        const goalY = p.targetFlipY + p.hoverRy;
+        const goalX = p.hoverRx;
+
+        // Skip DOM/SVG writes when card is completely at rest
+        const atRest =
+          Math.abs(p.x) < 0.02 &&
+          Math.abs(p.y) < 0.02 &&
+          Math.abs(p.vx) < 0.02 &&
+          Math.abs(p.vy) < 0.02 &&
+          Math.abs(p.rotZ) < 0.02 &&
+          Math.abs(p.vRotZ) < 0.02 &&
+          Math.abs(goalY - p.rotY) < 0.02 &&
+          Math.abs(p.vRotY) < 0.02 &&
+          Math.abs(goalX - p.rotX) < 0.02 &&
+          Math.abs(p.vRotX) < 0.02;
+
+        if (atRest) {
+          if (!isSettled) {
+            p.x = 0;
+            p.y = 0;
+            p.vx = 0;
+            p.vy = 0;
+            p.rotZ = 0;
+            p.vRotZ = 0;
+            p.rotY = goalY;
+            p.vRotY = 0;
+            p.rotX = goalX;
+            p.vRotX = 0;
+            updateDOM(p);
+            isSettled = true;
+          }
+          return;
+        }
+        isSettled = false;
+
         // Spring-damper physics back to resting hanging position (0, 0)
         const kPos = 0.055;
         const dPos = 0.89;
@@ -179,14 +235,12 @@ export default function LanyardIDCard({
         p.rotZ += p.vRotZ * step;
 
         // Y-axis flip / spin spring toward targetFlipY + hoverRy
-        const goalY = p.targetFlipY + p.hoverRy;
         const kY = 0.075;
         const dY = 0.86;
         p.vRotY = (p.vRotY + (goalY - p.rotY) * kY * step) * Math.pow(dY, step);
         p.rotY += p.vRotY * step;
 
         // X-axis hover tilt spring
-        const goalX = p.hoverRx;
         const kX = 0.1;
         const dX = 0.84;
         p.vRotX = (p.vRotX + (goalX - p.rotX) * kX * step) * Math.pow(dX, step);
@@ -194,11 +248,13 @@ export default function LanyardIDCard({
       }
 
       updateDOM(p);
-      rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
   }, []);
 
   const handlePointerDown = (e) => {

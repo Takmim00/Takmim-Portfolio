@@ -13,7 +13,7 @@ const VERTEX_SHADER = `
 `;
 
 const FRAGMENT_SHADER = `
-  precision highp float;
+  precision mediump float;
 
   varying vec2 vUv;
   uniform float uTime;
@@ -167,8 +167,11 @@ export default function LivingScrollBackground() {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
-    renderer.setSize(width, height);
+    // Soft fluid shader upscales seamlessly at 0.55x scale, cutting GPU fill cost by ~70%
+    renderer.setPixelRatio(0.55);
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
     // Scene 1: Full-screen fluid GLSL shader backdrop
@@ -231,7 +234,7 @@ export default function LivingScrollBackground() {
     fgGroup.add(particles);
 
     // Sculptural Organic Wireframe Orbital Rings (subtle depth parallax)
-    const ringGeo1 = new THREE.TorusGeometry(4.4, 0.012, 12, 120);
+    const ringGeo1 = new THREE.TorusGeometry(4.4, 0.012, 8, 84);
     const ringMat1 = new THREE.MeshBasicMaterial({
       color: new THREE.Color(0xc8ff2e),
       transparent: true,
@@ -242,7 +245,7 @@ export default function LivingScrollBackground() {
     ring1.rotation.set(1.1, 0.4, 0);
     fgGroup.add(ring1);
 
-    const ringGeo2 = new THREE.TorusGeometry(6.2, 0.01, 12, 140);
+    const ringGeo2 = new THREE.TorusGeometry(6.2, 0.01, 8, 96);
     const ringMat2 = new THREE.MeshBasicMaterial({
       color: new THREE.Color(0x5eead4),
       transparent: true,
@@ -264,36 +267,49 @@ export default function LivingScrollBackground() {
       mouseTarget.y = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
     };
 
+    let cachedMaxScroll = Math.max(
+      document.documentElement.scrollHeight - window.innerHeight,
+      1
+    );
+
     const onResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      renderer.setSize(width, height);
+      renderer.setSize(width, height, false);
       uniforms.uResolution.value.set(width, height);
       fgCamera.aspect = width / height;
       fgCamera.updateProjectionMatrix();
+      cachedMaxScroll = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      );
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
 
     let rafId;
+    let renderedInitial = false;
+    let prevIsLight = null;
     const clock = new THREE.Clock();
     renderer.autoClear = false;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       if (document.hidden) return;
+
+      // Render 1 initial frame behind the preloader, then pause GPU work until preloader lifts
+      const preloaderLocked =
+        document.documentElement.classList.contains("preloader-active");
+      if (preloaderLocked && renderedInitial) return;
+
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      const maxScroll = Math.max(
-        document.documentElement.scrollHeight - window.innerHeight,
-        1
-      );
       const rawScroll =
         typeof window.__scrollProgress === "number"
           ? window.__scrollProgress
-          : window.scrollY / maxScroll;
+          : window.scrollY / cachedMaxScroll;
       const rawVel =
         typeof window.__scrollVelocity === "number" ? window.__scrollVelocity : 0;
 
@@ -315,25 +331,28 @@ export default function LivingScrollBackground() {
       const posArr = particleGeo.attributes.position.array;
       const velBoost = Math.max(-0.25, Math.min(0.25, smoothVel * 0.012));
       for (let i = 0; i < particleCount; i++) {
-        posArr[i * 3 + 1] += (dt * 0.28 * speeds[i]) + velBoost * speeds[i];
+        posArr[i * 3 + 1] += dt * 0.28 * speeds[i] + velBoost * speeds[i];
         posArr[i * 3] += Math.sin(elapsed * 0.4 + i) * dt * 0.06;
         if (posArr[i * 3 + 1] > 7.5) posArr[i * 3 + 1] = -7.5;
         if (posArr[i * 3 + 1] < -7.5) posArr[i * 3 + 1] = 7.5;
       }
       particleGeo.attributes.position.needsUpdate = true;
 
-      // Adapt foreground colors for light vs dark mode
+      // Adapt foreground colors only when theme crosses threshold
       const isLight = smoothLight > 0.5;
-      particleMat.color.setHex(isLight ? 0x146346 : 0xc8ff2e);
-      particleMat.opacity = isLight ? 0.28 : 0.52;
-      particleMat.blending = isLight
-        ? THREE.NormalBlending
-        : THREE.AdditiveBlending;
+      if (isLight !== prevIsLight) {
+        prevIsLight = isLight;
+        particleMat.color.setHex(isLight ? 0x146346 : 0xc8ff2e);
+        particleMat.opacity = isLight ? 0.28 : 0.52;
+        particleMat.blending = isLight
+          ? THREE.NormalBlending
+          : THREE.AdditiveBlending;
 
-      ringMat1.color.setHex(isLight ? 0x146346 : 0xc8ff2e);
-      ringMat1.opacity = isLight ? 0.1 : 0.15;
-      ringMat2.color.setHex(isLight ? 0x0d9488 : 0x5eead4);
-      ringMat2.opacity = isLight ? 0.08 : 0.12;
+        ringMat1.color.setHex(isLight ? 0x146346 : 0xc8ff2e);
+        ringMat1.opacity = isLight ? 0.1 : 0.15;
+        ringMat2.color.setHex(isLight ? 0x0d9488 : 0x5eead4);
+        ringMat2.opacity = isLight ? 0.08 : 0.12;
+      }
 
       // Scroll-scrubbed orbital choreography
       ring1.rotation.z = elapsed * 0.08 + smoothScroll * Math.PI * 1.4;
@@ -353,6 +372,7 @@ export default function LivingScrollBackground() {
       renderer.render(bgScene, bgCamera);
       renderer.clearDepth();
       renderer.render(fgScene, fgCamera);
+      renderedInitial = true;
     };
 
     animate();

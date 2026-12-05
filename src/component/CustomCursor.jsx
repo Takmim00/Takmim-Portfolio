@@ -24,43 +24,79 @@ export default function CustomCursor() {
     const pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     const ring = { x: pos.x, y: pos.y };
     let rafId;
+    let scrollRafId = null;
+    let isVisible = false;
+    let prevActive = false;
+    let prevLabel = "";
+    let prevSize = "";
+
+    const syncTarget = (el) => {
+      const target = el?.closest?.(
+        "[data-cursor], a, button, input, textarea"
+      );
+      const nextActive = Boolean(target);
+      const nextLabel = target ? target.getAttribute("data-cursor") || "" : "";
+      const nextSize = target ? target.getAttribute("data-cursor-size") || "" : "";
+
+      if (nextActive !== prevActive) {
+        prevActive = nextActive;
+        setActive(nextActive);
+      }
+      if (nextLabel !== prevLabel) {
+        prevLabel = nextLabel;
+        setLabel(nextLabel);
+      }
+      if (nextSize !== prevSize) {
+        prevSize = nextSize;
+        setCursorSize(nextSize);
+      }
+    };
 
     const onMove = (e) => {
       pos.x = e.clientX;
       pos.y = e.clientY;
-      setVisible(true);
+      if (!isVisible) {
+        isVisible = true;
+        setVisible(true);
+      }
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
       }
     };
 
     const onOver = (e) => {
-      const target = e.target?.closest?.(
-        "[data-cursor], a, button, input, textarea"
-      );
-      if (target) {
-        setActive(true);
-        setLabel(target.getAttribute("data-cursor") || "");
-        setCursorSize(target.getAttribute("data-cursor-size") || "");
-      } else {
-        setActive(false);
-        setLabel("");
-        setCursorSize("");
-      }
+      syncTarget(e.target);
     };
 
-    const onLeave = () => setVisible(false);
+    const onScroll = () => {
+      if (!isVisible || scrollRafId !== null) return;
+      scrollRafId = requestAnimationFrame(() => {
+        scrollRafId = null;
+        const el = document.elementFromPoint(pos.x, pos.y);
+        syncTarget(el);
+      });
+    };
+
+    const onLeave = () => {
+      isVisible = false;
+      setVisible(false);
+    };
 
     const loop = () => {
       rafId = requestAnimationFrame(loop);
-      ring.x += (pos.x - ring.x) * 0.14;
-      ring.y += (pos.y - ring.y) * 0.14;
+      if (document.hidden || !isVisible) return;
+      const dx = pos.x - ring.x;
+      const dy = pos.y - ring.y;
+      if (Math.abs(dx) < 0.08 && Math.abs(dy) < 0.08) return;
+      ring.x += dx * 0.14;
+      ring.y += dy * 0.14;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0)`;
       }
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointerover", onOver, { passive: true });
     document.addEventListener("mouseleave", onLeave);
     loop();
@@ -68,7 +104,9 @@ export default function CustomCursor() {
     return () => {
       document.documentElement.classList.remove("hide-native-cursor");
       cancelAnimationFrame(rafId);
+      if (scrollRafId !== null) cancelAnimationFrame(scrollRafId);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("pointerover", onOver);
       document.removeEventListener("mouseleave", onLeave);
     };
