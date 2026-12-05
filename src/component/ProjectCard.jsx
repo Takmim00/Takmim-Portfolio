@@ -24,6 +24,7 @@ export default function ProjectCard({ project, index = 0 }) {
           src={project.image || "/assets/coding.jpg"}
           alt={project.title}
           fill
+          loading="eager"
           sizes="(max-width: 768px) 100vw, 50vw"
           className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
         />

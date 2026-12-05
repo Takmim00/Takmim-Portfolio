@@ -135,33 +135,32 @@ export const defaultPortfolioData = {
   projects: [
     {
       id: 4,
-      title: "Smart Med Appointments",
-      role: "Full-Stack & AI Integration",
-      year: "2025",
+      title: "VitaCare Hub",
+      role: "Full-Stack & Gemini AI Architecture",
+      year: "2026",
       bifDescription:
-        "An AI-powered healthcare platform for specialist appointments, live ambulance dispatch, and conversational medical triage.",
+        "An all-in-one AI-powered healthcare platform for specialist appointments, 24/7 emergency ambulance dispatch, blood bank coordination, and Gemini AI triage.",
       description:
-        "Smart Med Appointments is an AI-based healthcare web application designed to make medical services more accessible and efficient. Patients can book doctor appointments by specialty and availability, request ambulance support with real-time tracking, coordinate blood donations, and receive intelligent health triage and doctor recommendations via conversational AI.",
-      image: "https://i.ibb.co.com/jYM0Zrd/smart-med.png",
-      liveLink: "https://smart-med-appointments.vercel.app/",
-      clientRepo:
-        "https://github.com/ahanaf607307/smart-med-appointments-healthcare-nextjs",
+        "VitaCare Hub is an all-in-one AI-powered smart healthcare and doctor appointment platform built with Next.js 15, React 19, MongoDB, NextAuth, Tailwind CSS v4, and Google Gemini AI. Patients can search verified specialists and book instant appointments, chat 24/7 with the Ask-Med AI health assistant, dispatch ICU/AC emergency ambulances with live tracking, and coordinate urgent blood donations—backed by dedicated Patient, Doctor, and Admin role-based workspaces.",
+      image: "/assets/vitacare-banner.png",
+      liveLink: "https://vitacare-hub.vercel.app/",
+      clientRepo: "https://github.com/Takmim00/vitacare-hub",
       category: "AI & Healthcare",
       features: [
-        "Conversational AI health triage & specialist recommendation engine",
-        "Real-time emergency ambulance dispatch & blood donor coordination",
-        "Role-based NextAuth & JWT secured portals for patients and doctors",
-        "Fast SSR architecture with Next.js, Node.js & MongoDB",
+        "Ask-Med 24/7 conversational AI health assistant powered by Google Gemini AI",
+        "Verified specialist directory with instant booking & Patient, Doctor, and Admin dashboards",
+        "24/7 emergency ICU/AC ambulance dispatch & community blood bank donor network",
+        "NextAuth.js (Credentials + Google OAuth) & MongoDB Atlas with Mongoose ODM",
       ],
       technology: [
-        "Next.js",
-        "Tailwind CSS",
-        "Node.js",
-        "Express.js",
+        "Next.js 15",
+        "React 19",
+        "Tailwind CSS v4",
         "MongoDB",
-        "NextAuth",
-        "JWT",
-        "AI / LLM API",
+        "Mongoose",
+        "NextAuth.js",
+        "Google Gemini AI",
+        "React Query",
       ],
     },
     {
@@ -268,7 +267,7 @@ export const defaultPortfolioData = {
   },
 };
 
-const STORAGE_KEY = "takmim_portfolio_v4";
+const STORAGE_KEY = "takmim_portfolio_v5";
 
 export const getPortfolioData = () => {
   if (typeof window === "undefined") {

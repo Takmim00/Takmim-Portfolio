@@ -399,6 +399,8 @@ export default function Project() {
                               src={proj.image || "/assets/coding.jpg"}
                               alt={proj.title}
                               fill
+                              priority={idx === 0}
+                              loading="eager"
                               sizes="(max-width: 1280px) 55vw, 700px"
                               className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-700"
                             />
@@ -556,6 +558,8 @@ export default function Project() {
                       src={project.image || "/assets/coding.jpg"}
                       alt={project.title}
                       fill
+                      priority={index === 0}
+                      loading="eager"
                       sizes="100vw"
                       className="object-cover object-top"
                     />
@@ -689,6 +693,7 @@ export default function Project() {
                             src={project.image || "/assets/coding.jpg"}
                             alt={project.title}
                             fill
+                            loading="eager"
                             sizes="(max-width: 640px) 260px, 390px"
                             className="object-cover object-top"
                           />

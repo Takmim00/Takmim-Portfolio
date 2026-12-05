@@ -249,53 +249,57 @@ export default function ProjectDetails() {
               </div>
             </IceSpotlightCard>
 
-            <IceSpotlightCard className="p-6 rounded-3xl space-y-3.5">
-              <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-ink-muted">
-                DEPLOYMENT &amp; SOURCE
-              </h3>
+            <IceSpotlightCard className="p-6 rounded-3xl">
+              <div className="flex flex-col gap-4">
+                <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-ink-muted">
+                  DEPLOYMENT &amp; SOURCE
+                </h3>
 
-              {project.liveLink && (
-                <a
-                  href={project.liveLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="OPEN"
-                  className="w-full py-3.5 px-5 rounded-full font-semibold text-xs sm:text-sm bg-lime text-[#08100D] shadow-gold flex items-center justify-center gap-2 hover:brightness-105 transition-all"
-                >
-                  <span>Open Live Application</span>
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              )}
+                <div className="flex flex-col gap-3.5">
+                  {project.liveLink && (
+                    <a
+                      href={project.liveLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="OPEN"
+                      className="w-full py-3.5 px-5 rounded-full font-semibold text-xs sm:text-sm bg-lime text-[#08100D] shadow-gold flex items-center justify-center gap-2 hover:brightness-105 transition-all"
+                    >
+                      <span>Open Live Application</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
 
-              {project.clientRepo && (
-                <a
-                  href={project.clientRepo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3 px-4 rounded-full text-xs sm:text-sm font-medium text-ink bg-surface-elevated hover:border-strong border border-hairline transition-colors flex items-center justify-between"
-                >
-                  <span className="flex items-center gap-2">
-                    <Github className="w-4 h-4 text-gold" />
-                    <span>Client Repository</span>
-                  </span>
-                  <ExternalLink className="w-3.5 h-3.5 text-ink-muted" />
-                </a>
-              )}
+                  {project.clientRepo && (
+                    <a
+                      href={project.clientRepo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-3 px-4 rounded-full text-xs sm:text-sm font-medium text-ink bg-surface-elevated hover:border-strong border border-hairline transition-colors flex items-center justify-between"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Github className="w-4 h-4 text-gold" />
+                        <span>Client Repository</span>
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 text-ink-muted" />
+                    </a>
+                  )}
 
-              {project.serverRepo && (
-                <a
-                  href={project.serverRepo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3 px-4 rounded-full text-xs sm:text-sm font-medium text-ink bg-surface-elevated hover:border-strong border border-hairline transition-colors flex items-center justify-between"
-                >
-                  <span className="flex items-center gap-2">
-                    <Github className="w-4 h-4 text-mint" />
-                    <span>Server Repository</span>
-                  </span>
-                  <ExternalLink className="w-3.5 h-3.5 text-ink-muted" />
-                </a>
-              )}
+                  {project.serverRepo && (
+                    <a
+                      href={project.serverRepo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-3 px-4 rounded-full text-xs sm:text-sm font-medium text-ink bg-surface-elevated hover:border-strong border border-hairline transition-colors flex items-center justify-between"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Github className="w-4 h-4 text-mint" />
+                        <span>Server Repository</span>
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 text-ink-muted" />
+                    </a>
+                  )}
+                </div>
+              </div>
             </IceSpotlightCard>
           </aside>
         </div>
