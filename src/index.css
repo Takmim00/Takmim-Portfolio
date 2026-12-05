@@ -223,6 +223,25 @@ html.light .ice-gradient-text {
   transform-style: preserve-3d;
 }
 
+/* Hide scrollbar completely from frame 0 during preloader with zero layout shift */
+html.preloader-active,
+html.preloader-active body {
+  overflow: hidden !important;
+  scrollbar-width: none !important;
+}
+
+html.preloader-active::-webkit-scrollbar,
+html.preloader-active body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
+@media (pointer: fine) {
+  html.preloader-active body {
+    padding-right: 6px;
+  }
+}
+
 /* Custom Editorial Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

@@ -82,6 +82,11 @@ export default function RootLayout({ children }) {
                   var mode = t === 'light' ? 'light' : 'dark';
                   document.documentElement.classList.toggle('dark', mode === 'dark');
                   document.documentElement.classList.toggle('light', mode === 'light');
+                  var isAdmin = window.location.pathname.indexOf('/admin') === 0;
+                  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                  if (!isAdmin && !reduced) {
+                    document.documentElement.classList.add('preloader-active');
+                  }
                 } catch (e) {}
               })();
             `,

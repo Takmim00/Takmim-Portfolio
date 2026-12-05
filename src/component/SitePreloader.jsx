@@ -19,6 +19,7 @@ export default function SitePreloader() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReduced) {
+      document.documentElement.classList.remove("preloader-active");
       setVisible(false);
       return;
     }
@@ -32,20 +33,11 @@ export default function SitePreloader() {
 
     if (!liftEl || !slideEl || !curtainEl || !textContentEl) return;
 
-    const prevOverflow = document.body.style.overflow;
-    const prevPaddingRight = document.body.style.paddingRight;
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-    document.body.style.overflow = "hidden";
+    document.documentElement.classList.add("preloader-active");
     window.__lenis?.stop?.();
 
     const restoreScroll = () => {
-      document.body.style.overflow = prevOverflow;
-      document.body.style.paddingRight = prevPaddingRight;
+      document.documentElement.classList.remove("preloader-active");
       window.__lenis?.start?.();
     };
 
