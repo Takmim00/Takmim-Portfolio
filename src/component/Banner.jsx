@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,7 +8,6 @@ import {
   ArrowDown,
   ArrowUpRight,
   Download,
-  Sparkles,
   Terminal,
 } from "lucide-react";
 import {
@@ -22,6 +20,7 @@ import {
 } from "react-icons/fa6";
 import { usePortfolio } from "../context/PortfolioContext";
 import { GlyphScrambleText, SlideSwapText } from "./KineticText";
+import LanyardIDCard from "./LanyardIDCard";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -39,7 +38,6 @@ export default function Banner() {
   const { portfolioData } = usePortfolio();
   const personal = portfolioData?.personal || {};
   const social = portfolioData?.social || {};
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const sectionRef = useRef(null);
   const leftColRef = useRef(null);
@@ -116,13 +114,6 @@ export default function Banner() {
 
     return () => ctx.revert();
   }, []);
-
-  const handleCardMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -y * 10, ry: x * 12 });
-  };
 
   const scrollToTarget = (e, id) => {
     e.preventDefault();
@@ -322,72 +313,21 @@ export default function Banner() {
             </motion.div>
           </div>
 
-          {/* Right Column (5 cols): Interactive Parallax Studio Portrait */}
+          {/* Right Column (5 cols): Interactive Hanging Lanyard ID Card */}
           <motion.div
             ref={portraitRef}
-            initial={{ opacity: 0, scale: 0.94, y: 28 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: -24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5 flex justify-center lg:justify-end will-change-transform"
           >
-            <div
-              onMouseMove={handleCardMove}
-              onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-              data-cursor="HELLO"
-              style={{ perspective: "1100px" }}
-              className="relative w-full max-w-[460px] lg:max-w-[500px]"
-            >
-              {/* Ambient Electric-Lime Halo */}
-              <div
-                aria-hidden="true"
-                className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-tr from-lime/20 via-transparent to-mint/15 blur-2xl pointer-events-none"
-              />
-
-              <motion.div
-                animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
-                transition={{ type: "spring", stiffness: 220, damping: 24 }}
-                style={{ transformStyle: "preserve-3d" }}
-                className="relative rounded-[2rem] atelier-card p-3 border-strong/40"
-              >
-                <div className="relative aspect-[3/3.65] w-full rounded-[1.5rem] overflow-hidden bg-[#08100D] border border-hairline">
-                  <Image
-                    src={portraitSrc}
-                    alt={fullName}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 92vw, 500px"
-                    className="object-cover object-top scale-[1.03]"
-                  />
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#08100D] via-[#08100D]/20 to-transparent pointer-events-none" />
-                  <div className="absolute inset-0 ring-1 ring-inset ring-lime/15 rounded-[1.5rem] pointer-events-none" />
-
-                  {/* Top-Right Monogram */}
-                  <div className="absolute top-3.5 right-3.5 w-11 h-11 rounded-2xl bg-[#08100D]/80 backdrop-blur-md border border-lime/35 p-1.5 flex items-center justify-center shadow-lg">
-                    <Image
-                      src={logoSrc}
-                      alt="MT Monogram"
-                      width={32}
-                      height={32}
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-
-                  {/* Bottom Studio Caption */}
-                  <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
-                    <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-lime flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3" />
-                        DESIGN &amp; ENGINEERING
-                      </p>
-                      <p className="font-display text-lg font-bold text-[#F4F2EB] mt-0.5 leading-tight">
-                        {fullName}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
+            <LanyardIDCard
+              fullName={fullName}
+              portraitSrc={portraitSrc}
+              logoSrc={logoSrc}
+              role={titles[0] || "Full-Stack Developer"}
+              experience={personal.experience || "4+ Years"}
+            />
           </motion.div>
         </div>
       </div>
