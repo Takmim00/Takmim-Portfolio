@@ -39,10 +39,11 @@ export default function SitePreloader() {
     const restoreScroll = () => {
       document.documentElement.classList.remove("preloader-active");
       window.__lenis?.start?.();
+      window.dispatchEvent(new Event("preloader-done"));
     };
 
     const ctx = gsap.context(() => {
-      gsap.set(liftEl, { y: 175 });
+      gsap.set(liftEl, { y: 175, force3D: true });
 
       // Continuous horizontal sloshing wave inside "TAKMIM"
       const waveLoop = gsap.fromTo(
@@ -53,10 +54,11 @@ export default function SitePreloader() {
           duration: 1.05,
           repeat: -1,
           ease: "none",
+          force3D: true,
         }
       );
 
-      // Continuous rolling liquid wave along the bottom curtain skirt
+      // Start bottom skirt wave loops paused so they don't burn CPU during Phase 1 fill
       const skirtFrontLoop = bottomFrontEl
         ? gsap.fromTo(
             bottomFrontEl,
@@ -66,6 +68,8 @@ export default function SitePreloader() {
               duration: 1.35,
               repeat: -1,
               ease: "none",
+              force3D: true,
+              paused: true,
             }
           )
         : null;
@@ -79,11 +83,14 @@ export default function SitePreloader() {
               duration: 1.85,
               repeat: -1,
               ease: "none",
+              force3D: true,
+              paused: true,
             }
           )
         : null;
 
       const tl = gsap.timeline({
+        delay: 0.12, // Let initial paint & font settle so frame 1 starts buttery smooth
         onComplete: () => {
           waveLoop.kill();
           skirtFrontLoop?.kill();
@@ -98,15 +105,22 @@ export default function SitePreloader() {
         y: -18,
         duration: 1.5,
         ease: "power2.inOut",
+        force3D: true,
       })
         // Brief confident hold at 100% solid fill
-        .to({}, { duration: 0.2 })
+        .to({}, { duration: 0.18 })
+        // Activate rolling bottom skirt waves right as lift begins
+        .add(() => {
+          skirtFrontLoop?.play();
+          skirtBackLoop?.play();
+        })
         // Phase 2: Text gently lifts & fades out
         .to(textContentEl, {
           y: -36,
           opacity: 0,
           duration: 0.38,
           ease: "power2.in",
+          force3D: true,
         })
         // Phase 3: Entire backdrop glides upward with rolling multi-crest liquid wave bottom
         .to(
@@ -115,6 +129,7 @@ export default function SitePreloader() {
             y: () => -(window.innerHeight + 240),
             duration: 1.05,
             ease: "power3.inOut",
+            force3D: true,
           },
           "<0.08"
         );
@@ -168,7 +183,7 @@ export default function SitePreloader() {
             aria-label="TAKMIM"
           >
             <defs>
-              <mask id="takmim-text-mask">
+              <clipPath id="takmim-text-clip">
                 <text
                   x="600"
                   y="150"
@@ -178,12 +193,11 @@ export default function SitePreloader() {
                     fontWeight: 900,
                     fontSize: "145px",
                     letterSpacing: "0.02em",
-                    fill: "#FFFFFF",
                   }}
                 >
                   TAKMIM
                 </text>
-              </mask>
+              </clipPath>
 
               <linearGradient
                 id="takmim-wave-grad"
@@ -214,7 +228,7 @@ export default function SitePreloader() {
               TAKMIM
             </text>
 
-            <g mask="url(#takmim-text-mask)">
+            <g clipPath="url(#takmim-text-clip)">
               <g ref={waveLiftRef} transform="translate(0, 175)">
                 <g ref={waveSlideRef}>
                   <path d={wavePath} fill="url(#takmim-wave-grad)" />

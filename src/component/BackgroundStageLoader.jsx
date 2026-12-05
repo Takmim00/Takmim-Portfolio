@@ -14,14 +14,27 @@ export default function BackgroundStageLoader() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(() => setReady(true), {
-        timeout: 250,
-      });
-      return () => window.cancelIdleCallback(id);
+    const startStage = () => {
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(() => setReady(true), { timeout: 300 });
+      } else {
+        setTimeout(() => setReady(true), 60);
+      }
+    };
+
+    // Wait until the preloader finishes so Three.js / WebGL shader compilation
+    // never freezes the main thread during the TAKMIM liquid-wave animation.
+    if (document.documentElement.classList.contains("preloader-active")) {
+      const onPreloaderDone = () => startStage();
+      window.addEventListener("preloader-done", onPreloaderDone, { once: true });
+      const fallback = setTimeout(startStage, 3500);
+      return () => {
+        window.removeEventListener("preloader-done", onPreloaderDone);
+        clearTimeout(fallback);
+      };
     }
-    const timer = setTimeout(() => setReady(true), 60);
-    return () => clearTimeout(timer);
+
+    startStage();
   }, []);
 
   if (!ready) return null;

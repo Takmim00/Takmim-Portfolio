@@ -42,13 +42,19 @@ export default function SmoothScrollProvider({ children }) {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
-    // Refresh ScrollTrigger once fonts/images settle
-    const refreshTimer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 350);
+    // Refresh ScrollTrigger once preloader/fonts settle (never mid-preloader!)
+    const triggerRefresh = () => ScrollTrigger.refresh();
+    let refreshTimer;
+    if (document.documentElement.classList.contains("preloader-active")) {
+      window.addEventListener("preloader-done", triggerRefresh, { once: true });
+      refreshTimer = setTimeout(triggerRefresh, 3400);
+    } else {
+      refreshTimer = setTimeout(triggerRefresh, 350);
+    }
 
     return () => {
       clearTimeout(refreshTimer);
+      window.removeEventListener("preloader-done", triggerRefresh);
       gsap.ticker.remove(raf);
       lenis.destroy();
       delete window.__lenis;
