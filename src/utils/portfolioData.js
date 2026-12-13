@@ -165,33 +165,62 @@ export const defaultPortfolioData = {
     },
     {
       id: 1,
-      title: "Study Hive",
+      title: "StudyHive",
       role: "Full-Stack Architecture & UI/UX",
-      year: "2025",
+      year: "2026",
       bifDescription:
-        "Scalable multi-role learning platform connecting tutors and students with Stripe billing and live study workspaces.",
+        "Modern full-stack EdTech platform built with Next.js 15, MongoDB Atlas, and Stripe—connecting students and verified tutors with interactive Study Passes and an animated Owl mascot.",
       description:
-        "Study Hive connects tutors and students through a clean multi-role workflow. Tutors propose courses and upload session materials, students book approved sessions with Stripe payments and manage personal study notes, and admins govern role permissions and course approvals.",
-      image: "https://i.ibb.co/JbMJ9Vd/Screenshot-2025-02-05-215501.png",
-      liveLink: "https://study-hive-9b382.web.app",
+        "StudyHive is a modern full-stack collaborative learning and live tutoring platform built with Next.js 15 App Router, MongoDB Atlas, Stripe Elements, and Firebase Authentication. Students browse and book live study sessions through an interactive 3D Stripe checkout with a playful animated owl mascot, access perforated Personal Study Passes, and manage study notes and course materials, while tutors publish sessions and admins oversee platform analytics with Recharts and role-based permissions.",
+      image: "/assets/studyhive-banner.jpg",
+      liveLink: "https://study-hive-steel.vercel.app/",
       clientRepo: "https://github.com/Takmim00/Study-Hive",
-      serverRepo: "https://github.com/Takmim00/study-Hive-Server",
       category: "EdTech",
       features: [
-        "Role-guarded Student, Tutor & Admin dashboards",
-        "Stripe payment checkout & session enrollment pipeline",
-        "Interactive student note workspace & resource management",
-        "Cached server state with TanStack React Query & Axios",
+        "Role-guarded Student, Tutor & Admin workspaces with Recharts analytics",
+        "3D interactive Stripe card checkout & animated Owl mascot micro-interactions",
+        "Perforated Personal Study Passes, shared tutor materials & personal study notes",
+        "Unified Next.js 15 App Router API routes with MongoDB Atlas, Firebase Auth & JWT",
       ],
       technology: [
-        "React.js",
+        "Next.js 15",
+        "React 18",
         "Tailwind CSS",
+        "MongoDB Atlas",
         "Stripe",
+        "Firebase Auth",
         "React Query",
-        "Node.js",
-        "Express.js",
-        "MongoDB",
-        "JWT Auth",
+        "Recharts",
+      ],
+    },
+    {
+      id: 5,
+      title: "GreenHarvest",
+      role: "Frontend Architecture & UI/UX",
+      year: "2026",
+      bifDescription:
+        "Modern organic grocery e-commerce frontend built with React 19, Vite, Tailwind CSS v4, and Redux Toolkit—featuring Shopery-inspired product discovery, cart, wishlist, and checkout UI.",
+      description:
+        "GreenHarvest is a responsive organic grocery e-commerce web application engineered with React 19, Vite, Tailwind CSS v4, Redux Toolkit, and GSAP animations. Built as the frontend architecture for a Django REST backend, it delivers category-based product browsing, price-range and attribute filtering, quick-view product modals, real-time Redux shopping cart and wishlist management, user and admin dashboards, and Stripe & SSLCommerz checkout flows.",
+      image: "/assets/green-harvest-banner.jpg",
+      liveLink: "https://green-harvest-seven.vercel.app/",
+      clientRepo: "https://github.com/Takmim00/Green-Harvest",
+      category: "E-Commerce",
+      features: [
+        "Shopery-inspired organic grocery storefront with category & price-range filtering",
+        "Real-time Redux Toolkit shopping cart, wishlist & interactive product quick-view modals",
+        "Smooth GSAP & Swiper animations with responsive desktop, tablet & mobile layouts",
+        "Checkout UI supporting Stripe & SSLCommerz gateways plus user & admin dashboards",
+      ],
+      technology: [
+        "React 19",
+        "Vite",
+        "Tailwind CSS v4",
+        "Redux Toolkit",
+        "React Router",
+        "Axios",
+        "GSAP",
+        "Swiper",
       ],
     },
     {
@@ -267,7 +296,7 @@ export const defaultPortfolioData = {
   },
 };
 
-const STORAGE_KEY = "takmim_portfolio_v5";
+const STORAGE_KEY = "takmim_portfolio_v6";
 
 export const getPortfolioData = () => {
   if (typeof window === "undefined") {
