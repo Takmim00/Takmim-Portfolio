@@ -1,28 +1,36 @@
 import "../index.css";
 import localFont from "next/font/local";
-import { Instrument_Serif, Syne, Unbounded } from "next/font/google";
 import { PortfolioProvider } from "../context/PortfolioContext";
 import { StudioThemeProvider } from "../context/ThemeContext";
 import PortfolioShell from "../component/PortfolioShell";
 
-const preloaderFont = Unbounded({
-  subsets: ["latin"],
-  weight: ["800", "900"],
+const preloaderFont = localFont({
+  src: "../assets/fonts/Unbounded.woff2",
+  weight: "200 900",
   variable: "--font-preloader",
   display: "swap",
 });
 
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+const syne = localFont({
+  src: "../assets/fonts/Syne.woff2",
+  weight: "400 800",
   variable: "--font-syne",
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+const instrumentSerif = localFont({
+  src: [
+    {
+      path: "../assets/fonts/InstrumentSerif-Regular.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../assets/fonts/InstrumentSerif-Italic.woff2",
+      weight: "400",
+      style: "italic",
+    },
+  ],
   variable: "--font-serif",
   display: "swap",
 });
