@@ -107,6 +107,11 @@ export default function SitePreloader() {
         ease: "power2.inOut",
         force3D: true,
       })
+        // Mount WebGL background during the brief 100% solid hold so its first
+        // frame is already painted behind the curtain before the reveal lifts
+        .add(() => {
+          window.dispatchEvent(new Event("preloader-bg-mount"));
+        })
         // Brief confident hold at 100% solid fill
         .to({}, { duration: 0.18 })
         // Activate rolling bottom skirt waves right as lift begins

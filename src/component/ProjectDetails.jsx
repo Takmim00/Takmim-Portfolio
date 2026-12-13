@@ -162,7 +162,7 @@ export default function ProjectDetails() {
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1320px"
-              className="object-cover object-top"
+              className="object-cover object-center"
             />
           </div>
         </motion.div>

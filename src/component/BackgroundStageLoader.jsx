@@ -14,22 +14,27 @@ export default function BackgroundStageLoader() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // Preload JS chunks early (network only, zero WebGL work until mount)
+    void import("./LivingScrollBackground");
+    void import("./CustomCursor");
+
+    let triggered = false;
     const startStage = () => {
-      if ("requestIdleCallback" in window) {
-        window.requestIdleCallback(() => setReady(true), { timeout: 300 });
-      } else {
-        setTimeout(() => setReady(true), 60);
-      }
+      if (triggered) return;
+      triggered = true;
+      setReady(true);
     };
 
-    // Wait until the preloader finishes so Three.js / WebGL shader compilation
-    // never freezes the main thread during the TAKMIM liquid-wave animation.
+    // Wait until the TAKMIM Phase 1 liquid-wave fill finishes (preloader-bg-mount)
+    // so WebGL initializes behind the opaque curtain with zero animation stutter
+    // and is already painted before the curtain lifts.
     if (document.documentElement.classList.contains("preloader-active")) {
-      const onPreloaderDone = () => startStage();
-      window.addEventListener("preloader-done", onPreloaderDone, { once: true });
-      const fallback = setTimeout(startStage, 3500);
+      window.addEventListener("preloader-bg-mount", startStage, { once: true });
+      window.addEventListener("preloader-done", startStage, { once: true });
+      const fallback = setTimeout(startStage, 2000);
       return () => {
-        window.removeEventListener("preloader-done", onPreloaderDone);
+        window.removeEventListener("preloader-bg-mount", startStage);
+        window.removeEventListener("preloader-done", startStage);
         clearTimeout(fallback);
       };
     }

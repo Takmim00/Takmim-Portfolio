@@ -372,7 +372,10 @@ export default function LivingScrollBackground() {
       renderer.render(bgScene, bgCamera);
       renderer.clearDepth();
       renderer.render(fgScene, fgCamera);
-      renderedInitial = true;
+      if (!renderedInitial) {
+        renderedInitial = true;
+        container.style.opacity = "1";
+      }
     };
 
     animate();
@@ -400,7 +403,8 @@ export default function LivingScrollBackground() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
+      style={{ opacity: 0 }}
+      className="fixed inset-0 z-0 pointer-events-none overflow-hidden transition-opacity duration-500 ease-out"
     />
   );
 }

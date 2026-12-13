@@ -372,7 +372,7 @@ export default function Project() {
                   {/* Left: Layered Scrubbed Visual Stage (7 cols) */}
                   <div
                     data-cursor="VIEW"
-                    className="col-span-7 relative aspect-[16/10.5] rounded-2xl overflow-hidden bg-[#08100D] border border-hairline"
+                    className="col-span-7 relative aspect-[16/9] rounded-2xl overflow-hidden bg-[#08100D] border border-hairline"
                   >
                     {cinemaProjects.map((proj, idx) => {
                       const isActive = idx === cinemaIndex;
@@ -402,7 +402,7 @@ export default function Project() {
                               priority={idx === 0}
                               loading="eager"
                               sizes="(max-width: 1280px) 55vw, 700px"
-                              className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-700"
+                              className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/85 via-[#08100D]/15 to-transparent" />
                             <div className="absolute top-4 left-4 right-4 flex items-center justify-between text-[10px] font-mono">
@@ -552,7 +552,7 @@ export default function Project() {
                 >
                   <Link
                     href={`/project/${project.id}`}
-                    className="block relative aspect-[16/10] w-full overflow-hidden border-b border-hairline"
+                    className="block relative aspect-[16/9] w-full overflow-hidden border-b border-hairline"
                   >
                     <Image
                       src={project.image || "/assets/coding.jpg"}
@@ -561,7 +561,7 @@ export default function Project() {
                       priority={index === 0}
                       loading="eager"
                       sizes="100vw"
-                      className="object-cover object-top"
+                      className="object-cover object-center"
                     />
                   </Link>
                   <div className="p-5 space-y-3">
@@ -650,7 +650,7 @@ export default function Project() {
                   mass: 1.1,
                 }}
                 style={{ transformStyle: "preserve-3d" }}
-                className="relative w-[260px] sm:w-[340px] md:w-[390px] h-[225px] sm:h-[265px] ring-stage-3d"
+                className="relative w-[260px] sm:w-[340px] md:w-[390px] h-[180px] sm:h-[224px] md:h-[252px] ring-stage-3d"
               >
                 {filteredProjects.map((project, idx) => {
                   const cardAngle = idx * angleStep;
@@ -695,7 +695,7 @@ export default function Project() {
                             fill
                             loading="eager"
                             sizes="(max-width: 640px) 260px, 390px"
-                            className="object-cover object-top"
+                            className="object-cover object-center"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#08100D] via-[#08100D]/20 to-transparent" />
                           <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">

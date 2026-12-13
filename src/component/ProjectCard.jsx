@@ -18,7 +18,7 @@ export default function ProjectCard({ project, index = 0 }) {
     >
       <Link
         href={`/project/${project.id}`}
-        className="relative aspect-[16/10] w-full overflow-hidden bg-surface-elevated border-b border-hairline block"
+        className="relative aspect-[16/9] w-full overflow-hidden bg-surface-elevated border-b border-hairline block"
       >
         <Image
           src={project.image || "/assets/coding.jpg"}
@@ -26,7 +26,7 @@ export default function ProjectCard({ project, index = 0 }) {
           fill
           loading="eager"
           sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+          className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
         />
         <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#06090E]/80 backdrop-blur-md border border-white/10 text-[11px] font-mono text-sky-300">
           {num} // {project.category || "Project"}
