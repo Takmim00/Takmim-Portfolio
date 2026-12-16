@@ -291,20 +291,20 @@ export default function LivingScrollBackground() {
     let rafId;
     let renderedInitial = false;
     let prevIsLight = null;
-    const clock = new THREE.Clock();
+    let elapsed = 0;
+    let lastNow = performance.now();
     renderer.autoClear = false;
 
-    const animate = () => {
+    const animate = (now = performance.now()) => {
       rafId = requestAnimationFrame(animate);
-      if (document.hidden) return;
+      if (document.hidden) {
+        lastNow = now;
+        return;
+      }
 
-      // Render 1 initial frame behind the preloader, then pause GPU work until preloader lifts
-      const preloaderLocked =
-        document.documentElement.classList.contains("preloader-active");
-      if (preloaderLocked && renderedInitial) return;
-
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
+      const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 0.05);
+      lastNow = now;
+      elapsed += dt;
 
       const rawScroll =
         typeof window.__scrollProgress === "number"
