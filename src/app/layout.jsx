@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { PortfolioProvider } from "../context/PortfolioContext";
 import { StudioThemeProvider } from "../context/ThemeContext";
 import PortfolioShell from "../component/PortfolioShell";
+import { getSiteUrl } from "../utils/siteUrl";
 
 const preloaderFont = localFont({
   src: "../assets/fonts/Unbounded.woff2",
@@ -57,6 +58,10 @@ const jetbrainsMono = localFont({
 });
 
 export const metadata = {
+  metadataBase: new URL(getSiteUrl()),
+  alternates: {
+    canonical: "/",
+  },
   title: "A S M Maghferat Takmim | Full-Stack Web, Mobile & AI Developer",
   description:
     "Full-Stack Developer with 4+ years of experience building modern, scalable, and AI-powered Web & Mobile applications with clean UI/UX and strong architecture.",
