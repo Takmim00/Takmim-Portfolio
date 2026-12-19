@@ -75,6 +75,7 @@ export const metadata = {
     description:
       "4+ years building scalable Web & Mobile apps, AI integrations, and clean UI/UX digital products.",
     type: "website",
+    url: "/",
   },
 };
 
