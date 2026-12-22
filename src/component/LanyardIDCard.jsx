@@ -82,6 +82,34 @@ export default function LanyardIDCard({
       p.rotZ = 0;
     }
 
+    let waitingForPreloader =
+      !prefersReduced &&
+      typeof document !== "undefined" &&
+      document.documentElement.classList.contains("preloader-active");
+
+    const releaseEntrance = () => {
+      if (!waitingForPreloader) return;
+      waitingForPreloader = false;
+      isSettled = false;
+      lastTime = performance.now();
+      const p = physicsRef.current;
+      if (!p.dragging) {
+        p.x = 0;
+        p.y = -48;
+        p.vx = 7.5;
+        p.vy = 0;
+        p.rotZ = -8.5;
+        p.vRotZ = 0;
+      }
+    };
+
+    let fallbackTimer;
+    if (waitingForPreloader) {
+      window.addEventListener("preloader-reveal", releaseEntrance);
+      window.addEventListener("preloader-done", releaseEntrance);
+      fallbackTimer = setTimeout(releaseEntrance, 4000);
+    }
+
     // Pause physics updates when the hero card is scrolled off-screen
     let observer;
     if (typeof IntersectionObserver !== "undefined" && containerRef.current) {
@@ -146,9 +174,13 @@ export default function LanyardIDCard({
       }
     };
 
+    if (waitingForPreloader) {
+      updateDOM(physicsRef.current);
+    }
+
     const tick = (now) => {
       rafId = requestAnimationFrame(tick);
-      if (!isInView || document.hidden) return;
+      if (!isInView || document.hidden || waitingForPreloader) return;
 
       const dt = Math.min((now - lastTime) / 1000, 0.033); // cap dt for tab switches
       lastTime = now;
@@ -254,6 +286,9 @@ export default function LanyardIDCard({
     return () => {
       cancelAnimationFrame(rafId);
       observer?.disconnect();
+      window.removeEventListener("preloader-reveal", releaseEntrance);
+      window.removeEventListener("preloader-done", releaseEntrance);
+      clearTimeout(fallbackTimer);
     };
   }, []);
 

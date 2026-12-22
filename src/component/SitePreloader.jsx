@@ -137,7 +137,11 @@ export default function SitePreloader() {
             force3D: true,
           },
           "<0.08"
-        );
+        )
+        // Release hero card entrance sway right as the curtain lifts off it
+        .add(() => {
+          window.dispatchEvent(new Event("preloader-reveal"));
+        }, "<0.35");
     }, overlayRef);
 
     return () => {
