@@ -6,6 +6,19 @@ import Project from "../component/Project";
 import Contact from "../component/Contact";
 import Footer from "../component/Footer";
 
+export const metadata = {
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "A S M Maghferat Takmim — Full-Stack Web, Mobile & AI Developer",
+    description:
+      "4+ years building scalable Web & Mobile apps, AI integrations, and clean UI/UX digital products.",
+    type: "website",
+    url: "/",
+  },
+};
+
 export default function HomePage() {
   return (
     <>

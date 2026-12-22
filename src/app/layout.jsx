@@ -59,9 +59,6 @@ const jetbrainsMono = localFont({
 
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
-  alternates: {
-    canonical: "/",
-  },
   title: "A S M Maghferat Takmim | Full-Stack Web, Mobile & AI Developer",
   description:
     "Full-Stack Developer with 4+ years of experience building modern, scalable, and AI-powered Web & Mobile applications with clean UI/UX and strong architecture.",
@@ -75,7 +72,6 @@ export const metadata = {
     description:
       "4+ years building scalable Web & Mobile apps, AI integrations, and clean UI/UX digital products.",
     type: "website",
-    url: "/",
   },
 };
 

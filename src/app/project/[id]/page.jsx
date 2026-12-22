@@ -11,11 +11,43 @@ export function generateStaticParams() {
   }));
 }
 
-export const metadata = {
-  title: "Case Study | Takmim Portfolio",
-  description:
-    "Detailed architectural overview and technical showcase of the selected project.",
-};
+export function generateMetadata({ params }) {
+  const project = (defaultPortfolioData.projects || []).find(
+    (p) => String(p.id) === String(params.id)
+  );
+
+  if (!project) {
+    return {
+      title: "Project Not Found | Takmim Portfolio",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const title = `${project.title} — Case Study | A S M Maghferat Takmim`;
+  const description =
+    project.bifDescription ||
+    project.description ||
+    "Detailed architectural overview and technical showcase of the selected project.";
+  const path = `/project/${project.id}`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: path,
+    },
+    openGraph: {
+      title,
+      description,
+      type: "article",
+      url: path,
+      ...(project.image ? { images: [{ url: project.image }] } : {}),
+    },
+  };
+}
 
 export default function ProjectPage() {
   return (

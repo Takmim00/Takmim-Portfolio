@@ -27,6 +27,21 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "takmim.vercel.app",
+          },
+        ],
+        destination: "https://www.takmim.me/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
