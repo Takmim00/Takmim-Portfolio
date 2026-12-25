@@ -225,32 +225,33 @@ export const defaultPortfolioData = {
     },
     {
       id: 3,
-      title: "Car Rental Platform",
-      role: "Full-Stack Web Application",
-      year: "2025",
+      title: "Carola",
+      role: "Full-Stack 3D & Product Architecture",
+      year: "2026",
       bifDescription:
-        "Modern fleet reservation & business management system with instant availability search and booking analytics.",
+        "Full-stack luxury car rental & chauffeur platform built with Next.js 15, Three.js 3D showroom, inline Stripe Elements checkout, and real-time Leaflet trip tracking.",
       description:
-        "Built for individuals and businesses to reserve vehicles effortlessly. Features instant fleet search and price filtering, real-time date availability checks, Cloudinary vehicle media pipelines, and interactive Chart.js revenue/booking analytics.",
-      image: "https://i.ibb.co/GWY3xp8/car-rental.png",
-      liveLink: "https://car-rental-8afd6.web.app/",
-      clientRepo: "https://github.com/Takmim00/Car-rental-client",
-      serverRepo: "https://github.com/Takmim00/Car-rental-server",
-      category: "Business",
+        "Carola is a full-stack luxury automotive rental and chauffeur mobility platform engineered with Next.js 15 App Router, React 19, TypeScript, Three.js, MongoDB Atlas, Firebase Authentication, and Stripe Elements. Guests explore the curated fleet in a photorealistic Draco-compressed 3D showroom with dual Nocturne and Porcelain Day themes, lock live availability dates with server-verified pricing, and settle bookings through an inline Stripe Concierge Pass checkout—backed by dedicated Client, Host Garage, and Admin workspaces with Cloudinary document vaults, Chart.js analytics, jsPDF invoices, and live Leaflet trip telemetry.",
+      image: "/assets/carola-banner.png",
+      liveLink: "https://carola-ten.vercel.app/",
+      clientRepo: "https://github.com/Takmim00/Car-rental",
+      category: "Automotive & 3D",
       features: [
-        "Advanced fleet filtering, sorting & real-time availability engine",
-        "Cloudinary image optimization & full vehicle CRUD dashboard",
-        "Interactive reservation metrics powered by Chart.js",
-        "Secure token-authenticated booking lifecycle",
+        "Photorealistic Three.js 3D showroom with Draco-compressed GT model, camera presets & paint finishes",
+        "Dual Nocturne & Porcelain Day editorial themes with Framer Motion & GSAP ScrollTrigger motion",
+        "Inline Stripe Elements Concierge Pass checkout, server-verified overlap locks & jsPDF invoices",
+        "Dedicated Client, Host Garage & Admin workspaces with Firebase Auth, MongoDB Atlas & Leaflet tracking",
       ],
       technology: [
-        "React.js",
+        "Next.js 15",
+        "React 19",
+        "TypeScript",
+        "Three.js",
         "Tailwind CSS",
-        "Node.js",
-        "Express.js",
-        "MongoDB",
-        "Cloudinary",
-        "React Hook Form",
+        "Stripe Elements",
+        "MongoDB Atlas",
+        "Firebase Auth",
+        "Leaflet",
         "Chart.js",
       ],
     },
@@ -296,7 +297,7 @@ export const defaultPortfolioData = {
   },
 };
 
-const STORAGE_KEY = "takmim_portfolio_v6";
+const STORAGE_KEY = "takmim_portfolio_v7";
 
 export const getPortfolioData = () => {
   if (typeof window === "undefined") {
